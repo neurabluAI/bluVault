@@ -4,6 +4,7 @@ import 'dart:developer' as developer;
 import 'dart:io';
 import 'dart:math';
 
+import '../../../utils/byte_range.dart';
 import 'vault_drive.dart';
 
 /// One request in the access log.
@@ -259,7 +260,15 @@ class WebDavServer {
   }
 
   Future<int> _dispatch(HttpRequest request, List<String> segments) async {
-    const writes = {'PUT', 'DELETE', 'MOVE', 'MKCOL', 'PROPPATCH', 'LOCK'};
+    const writes = {
+      'PUT',
+      'DELETE',
+      'MOVE',
+      'COPY',
+      'MKCOL',
+      'PROPPATCH',
+      'LOCK',
+    };
     if (readOnly && writes.contains(request.method)) {
       await request.drain<void>();
       return _status(request.response, HttpStatus.forbidden);
@@ -276,8 +285,8 @@ class WebDavServer {
       'LOCK' => _lock(request, segments),
       'UNLOCK' => _unlock(request),
       'PROPPATCH' => _proppatch(request, segments),
-      // No subfolders and no server-side copies.
-      'MKCOL' || 'COPY' => _drainAndStatus(request, HttpStatus.forbidden),
+      'MKCOL' => _mkcol(request, segments),
+      'COPY' => _move(request, segments, copy: true),
       _ => _drainAndStatus(request, HttpStatus.methodNotAllowed),
     };
   }
@@ -305,8 +314,8 @@ class WebDavServer {
         HttpHeaders.allowHeader,
         readOnly
             ? 'OPTIONS, GET, HEAD, PROPFIND'
-            : 'OPTIONS, GET, HEAD, PROPFIND, PUT, DELETE, MOVE, LOCK, '
-                  'UNLOCK, PROPPATCH',
+            : 'OPTIONS, GET, HEAD, PROPFIND, PUT, DELETE, MOVE, COPY, '
+                  'MKCOL, LOCK, UNLOCK, PROPPATCH',
       );
     return _status(request.response, HttpStatus.ok);
   }
@@ -321,26 +330,11 @@ class WebDavServer {
       ..write('<?xml version="1.0" encoding="utf-8"?>')
       ..write('<D:multistatus xmlns:D="DAV:">');
     _writeResponse(out, entry, base);
-    if (depth != '0') {
-      switch (entry) {
-        case RootEntry():
-          for (final folder in drive.sharedFolders) {
-            _writeResponse(
-              out,
-              FolderEntry(folder),
-              Uri.encodeComponent(folder.label),
-            );
-          }
-        case FolderEntry(:final folder):
-          for (final child in drive.entriesOf(folder)) {
-            _writeResponse(
-              out,
-              child,
-              '$base/${Uri.encodeComponent(child.name)}',
-            );
-          }
-        default:
-          break;
+    // Depth "infinity" is answered like depth 1 (clients only need that).
+    if (depth != '0' && entry.isCollection) {
+      for (final child in drive.childrenOf(entry)) {
+        final encoded = Uri.encodeComponent(drive.nameOf(child));
+        _writeResponse(out, child, base.isEmpty ? encoded : '$base/$encoded');
       }
     }
     out.write('</D:multistatus>');
@@ -358,7 +352,7 @@ class WebDavServer {
   }
 
   void _writeResponse(StringBuffer out, DriveEntry entry, String encodedPath) {
-    final isCollection = entry is RootEntry || entry is FolderEntry;
+    final isCollection = entry.isCollection;
     final href = isCollection
         ? '/$encodedPath${encodedPath.isEmpty ? '' : '/'}'
         : '/$encodedPath';
@@ -368,15 +362,10 @@ class WebDavServer {
         item.updatedAt,
         '"${item.id}-${item.updatedAt.millisecondsSinceEpoch}"',
       ),
+      FolderEntry(:final folder) => (folder.createdAt, folder.updatedAt, null),
       _ => (_epoch, _epoch, null),
     };
-    final name = switch (entry) {
-      RootEntry() => 'MobileVault',
-      FolderEntry(:final folder) => folder.label,
-      ItemEntry(:final name) => name,
-      JunkEntry(:final path) => path.split('/').last,
-      NeverIndexEntry() => VaultDrive.neverIndexName,
-    };
+    final name = entry is RootEntry ? 'MobileVault' : drive.nameOf(entry);
     out
       ..write('<D:response><D:href>${_xml(href)}</D:href>')
       ..write('<D:propstat><D:prop>')
@@ -422,28 +411,27 @@ class WebDavServer {
     final response = request.response;
     final entry = drive.resolve(segments);
     if (entry == null) return _status(response, HttpStatus.notFound);
-    if (entry is RootEntry || entry is FolderEntry) {
-      return _status(response, HttpStatus.ok);
-    }
+    if (entry.isCollection) return _status(response, HttpStatus.ok);
     final size = drive.sizeOf(entry);
     var start = 0;
     var end = size;
     var status = HttpStatus.ok;
-    final range = _parseRange(
+    switch (ByteRange.parse(
       request.headers.value(HttpHeaders.rangeHeader),
       size,
-    );
-    if (range == _invalidRange) {
-      response.headers.set(HttpHeaders.contentRangeHeader, 'bytes */$size');
-      return _status(response, HttpStatus.requestedRangeNotSatisfiable);
-    }
-    if (range != null) {
-      (start, end) = range;
-      status = HttpStatus.partialContent;
-      response.headers.set(
-        HttpHeaders.contentRangeHeader,
-        'bytes $start-${end - 1}/$size',
-      );
+    )) {
+      case UnsatisfiableRange():
+        response.headers.set(HttpHeaders.contentRangeHeader, 'bytes */$size');
+        return _status(response, HttpStatus.requestedRangeNotSatisfiable);
+      case PartialContent(start: final s, end: final e):
+        (start, end) = (s, e);
+        status = HttpStatus.partialContent;
+        response.headers.set(
+          HttpHeaders.contentRangeHeader,
+          'bytes $start-${end - 1}/$size',
+        );
+      case WholeContent():
+        break;
     }
     response
       ..statusCode = status
@@ -467,40 +455,9 @@ class WebDavServer {
     return status;
   }
 
-  static const (int, int) _invalidRange = (-1, -1);
-
-  /// Parses a single `bytes=` range. Returns `null` for "whole file" and
-  /// [_invalidRange] when the range can't be satisfied.
-  static (int, int)? _parseRange(String? header, int size) {
-    if (header == null || !header.startsWith('bytes=')) return null;
-    final spec = header.substring(6).trim();
-    if (spec.contains(',')) return null; // multiple ranges: send everything
-    final dash = spec.indexOf('-');
-    if (dash < 0) return null;
-    final first = spec.substring(0, dash).trim();
-    final last = spec.substring(dash + 1).trim();
-    int start;
-    int end;
-    if (first.isEmpty) {
-      final suffix = int.tryParse(last);
-      if (suffix == null || suffix == 0) return _invalidRange;
-      start = max(0, size - suffix);
-      end = size;
-    } else {
-      final s = int.tryParse(first);
-      if (s == null) return null;
-      start = s;
-      final e = last.isEmpty ? size - 1 : int.tryParse(last);
-      if (e == null) return null;
-      end = min(e + 1, size);
-    }
-    if (start >= size || start >= end) return _invalidRange;
-    return (start, end);
-  }
-
   Future<int> _put(HttpRequest request, List<String> segments) async {
     final existing = drive.resolve(segments);
-    if (existing is RootEntry || existing is FolderEntry) {
+    if (existing?.isCollection ?? false) {
       await request.drain<void>();
       return _status(request.response, HttpStatus.methodNotAllowed);
     }
@@ -520,7 +477,21 @@ class WebDavServer {
     return _status(request.response, HttpStatus.noContent);
   }
 
-  Future<int> _move(HttpRequest request, List<String> segments) async {
+  Future<int> _mkcol(HttpRequest request, List<String> segments) async {
+    // A body would describe properties to set; none are supported.
+    final hasBody = (request.contentLength) > 0;
+    await request.drain<void>();
+    if (hasBody) return _status(request.response, 415);
+    await drive.mkcol(segments);
+    return _status(request.response, HttpStatus.created);
+  }
+
+  /// MOVE, or COPY when [copy] is set.
+  Future<int> _move(
+    HttpRequest request,
+    List<String> segments, {
+    bool copy = false,
+  }) async {
     await request.drain<void>();
     final entry = drive.resolve(segments);
     if (entry == null) return _status(request.response, HttpStatus.notFound);
@@ -532,7 +503,14 @@ class WebDavServer {
         .where((s) => s.isNotEmpty)
         .toList();
     final overwrite = request.headers.value('Overwrite')?.toUpperCase() != 'F';
-    final created = await drive.move(entry, destination, overwrite: overwrite);
+    final created = copy
+        ? await drive.copy(
+            entry,
+            destination,
+            overwrite: overwrite,
+            shallow: request.headers.value('Depth') == '0',
+          )
+        : await drive.move(entry, destination, overwrite: overwrite);
     return _status(
       request.response,
       created ? HttpStatus.created : HttpStatus.noContent,

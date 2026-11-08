@@ -15,10 +15,13 @@ import 'widgets/file_details.dart';
 /// While a photo is zoomed in, swiping is paused so panning works.
 class PhotoViewerScreen extends StatefulWidget {
   /// Creates the viewer, starting at the photo with [initialId].
-  const PhotoViewerScreen({super.key, required this.initialId});
+  const PhotoViewerScreen({super.key, required this.initialId, this.folderId});
 
   /// Id of the photo to show first.
   final String initialId;
+
+  /// Folder whose photos are swiped through (`null` = top level).
+  final String? folderId;
 
   @override
   State<PhotoViewerScreen> createState() => _PhotoViewerScreenState();
@@ -33,7 +36,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
   @override
   void initState() {
     super.initState();
-    final photos = context.read<VaultCubit>().state.photos;
+    final photos = context.read<VaultCubit>().state.photosIn(widget.folderId);
     _lastIndex = photos.indexWhere((p) => p.id == widget.initialId);
     if (_lastIndex < 0) _lastIndex = 0;
     _pages = PageController(initialPage: _lastIndex);
@@ -69,7 +72,9 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final photos = context.select((VaultCubit c) => c.state.photos);
+    final photos = context.select(
+      (VaultCubit c) => c.state.photosIn(widget.folderId),
+    );
     if (photos.isEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) Navigator.of(context).maybePop();
@@ -117,6 +122,8 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
                 return FileContent(
                   key: ValueKey(photo.id),
                   item: photo,
+                  // Videos pause when swiped away.
+                  active: photo.id == _currentId,
                   onZoomChanged: (zoomed) {
                     if (photo.id == _currentId) {
                       setState(() => _zoomed = zoomed);

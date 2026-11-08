@@ -7,6 +7,7 @@ import 'package:mobilevault/features/network_drive/data/tls_identity.dart';
 import 'package:mobilevault/features/network_drive/webdav/vault_drive.dart';
 import 'package:mobilevault/features/network_drive/webdav/webdav_server.dart';
 import 'package:mobilevault/features/vault/data/file_item.dart';
+import 'package:mobilevault/features/vault/data/vault_item.dart';
 import 'package:mobilevault/features/vault/data/vault_repository.dart';
 import 'package:mobilevault/features/vault/logic/vault_cubit.dart';
 import 'package:mobilevault/utils/crypto_service.dart';
@@ -357,9 +358,130 @@ void main() {
       expect(reply.status, 412);
     });
 
-    test('MKCOL and COPY are refused', () async {
-      expect((await send('MKCOL', '/Files/folder')).status, 403);
-      expect((await send('COPY', '/Files/x')).status, 403);
+    test('MKCOL creates folders, nested files go inside', () async {
+      expect((await send('MKCOL', '/Files/Taxes')).status, 201);
+      expect((await send('MKCOL', '/Files/Taxes/2025')).status, 201);
+      expect((await send('MKCOL', '/Files/Taxes')).status, 405); // exists
+      expect((await send('MKCOL', '/Files/Nope/deeper')).status, 409);
+      expect((await send('MKCOL', '/Extra')).status, 405); // top level fixed
+
+      expect(
+        (await send('PUT', '/Files/Taxes/2025/scan.pdf', body: [1, 2])).status,
+        201,
+      );
+      final listing = await send(
+        'PROPFIND',
+        '/Files/Taxes/2025',
+        headers: {'Depth': '1'},
+      );
+      expect(listing.text, contains('/Files/Taxes/2025/'));
+      expect(listing.text, contains('/Files/Taxes/2025/scan.pdf'));
+      expect(listing.text, contains('<D:collection/>'));
+      expect((await send('GET', '/Files/Taxes/2025/scan.pdf')).body, [1, 2]);
+
+      final folder = vault.state.foldersIn(VaultSection.files, null).single;
+      expect(folder.name, 'Taxes');
+    });
+
+    test('COPY duplicates files and whole folders', () async {
+      await send('MKCOL', '/Files/A');
+      await send('PUT', '/Files/A/x.txt', body: utf8.encode('hello'));
+      final copyFile = await send(
+        'COPY',
+        '/Files/A/x.txt',
+        headers: {'Destination': '/Files/x copy.txt'},
+      );
+      expect(copyFile.status, 201);
+      expect((await send('GET', '/Files/x%20copy.txt')).text, 'hello');
+
+      final copyFolder = await send(
+        'COPY',
+        '/Files/A',
+        headers: {'Destination': '/Files/B'},
+      );
+      expect(copyFolder.status, 201);
+      expect((await send('GET', '/Files/B/x.txt')).text, 'hello');
+      // The original is untouched.
+      expect((await send('GET', '/Files/A/x.txt')).text, 'hello');
+    });
+
+    test('COPY a note and a photo into Files', () async {
+      await vault.saveNote(title: 'Plan', body: 'b');
+      expect(
+        (await send(
+          'COPY',
+          '/Notes/Plan.md',
+          headers: {'Destination': '/Notes/Plan 2.md'},
+        )).status,
+        201,
+      );
+      expect(vault.state.notesIn(null).map((n) => n.title).toSet(), {
+        'Plan',
+        'Plan 2',
+      });
+      await send('PUT', '/Photos/p.jpg', body: [5]);
+      expect(
+        (await send(
+          'COPY',
+          '/Photos/p.jpg',
+          headers: {'Destination': '/Files/p.jpg'},
+        )).status,
+        201,
+      );
+      expect(vault.state.documentsIn(null).single.name, 'p.jpg');
+    });
+
+    test('MOVE folders, but never into themselves', () async {
+      await send('MKCOL', '/Files/A');
+      await send('MKCOL', '/Files/A/B');
+      await send('PUT', '/Files/A/B/f.txt', body: [1]);
+      expect(
+        (await send(
+          'MOVE',
+          '/Files/A',
+          headers: {'Destination': '/Files/A/B/A'},
+        )).status,
+        409,
+      );
+      expect(
+        (await send(
+          'MOVE',
+          '/Files/A/B',
+          headers: {'Destination': '/Files/Moved'},
+        )).status,
+        201,
+      );
+      expect((await send('GET', '/Files/Moved/f.txt')).body, [1]);
+      expect(
+        (await send(
+          'MOVE',
+          '/Files/Moved',
+          headers: {'Destination': '/Photos/Moved'},
+        )).status,
+        403,
+      );
+    });
+
+    test('DELETE removes a folder with its contents', () async {
+      await send('MKCOL', '/Files/A');
+      await send('PUT', '/Files/A/f.txt', body: [1]);
+      expect((await send('DELETE', '/Files/A')).status, 204);
+      expect(vault.state.items, isEmpty);
+      expect((await send('DELETE', '/Files')).status, 403);
+    });
+
+    test('read-only mode refuses MKCOL and COPY', () async {
+      await send('PUT', '/Files/a.txt', body: [1]);
+      server.readOnly = true;
+      expect((await send('MKCOL', '/Files/X')).status, 403);
+      expect(
+        (await send(
+          'COPY',
+          '/Files/a.txt',
+          headers: {'Destination': '/Files/b.txt'},
+        )).status,
+        403,
+      );
     });
 
     test('LOCK returns a token and UNLOCK accepts it', () async {

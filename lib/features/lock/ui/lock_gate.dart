@@ -7,6 +7,7 @@ import '../../../utils/secure_store.dart';
 import '../../network_drive/data/tls_identity.dart';
 import '../../network_drive/logic/network_drive_cubit.dart';
 import '../../settings/logic/settings_cubit.dart';
+import '../../vault/data/media_server.dart';
 import '../../vault/data/vault_repository.dart';
 import '../../vault/logic/vault_cubit.dart';
 import '../logic/lock_cubit.dart';
@@ -74,11 +75,18 @@ class LockGate extends StatelessWidget {
                   ),
                 ),
               ],
-              child: BlocBuilder<SettingsCubit, SettingsState>(
-                builder: (context, settings) => AutoLockScope(
-                  timeout: settings.autoLockTimeout,
-                  onLock: context.read<LockCubit>().lock,
-                  child: child,
+              child: RepositoryProvider<MediaServer>(
+                // Streams decrypted videos to the player on 127.0.0.1;
+                // locking disposes it, which revokes every URL.
+                create: (context) =>
+                    MediaServer(context.read<VaultCubit>().repository),
+                dispose: (server) => server.close(),
+                child: BlocBuilder<SettingsCubit, SettingsState>(
+                  builder: (context, settings) => AutoLockScope(
+                    timeout: settings.autoLockTimeout,
+                    onLock: context.read<LockCubit>().lock,
+                    child: child,
+                  ),
                 ),
               ),
             ),

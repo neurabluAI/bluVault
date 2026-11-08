@@ -171,7 +171,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addTakePhoto => 'Take photo';
 
   @override
-  String get addChoosePhotos => 'Choose photos';
+  String get addChoosePhotos => 'Choose photos & videos';
 
   @override
   String get addImportFiles => 'Import files';
@@ -365,4 +365,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get driveUnblock => 'Allow again';
+
+  @override
+  String get newFolder => 'New folder';
+
+  @override
+  String get folderNameHint => 'Folder name';
+
+  @override
+  String get folderCreate => 'Create';
+
+  @override
+  String get folderRename => 'Rename folder';
+
+  @override
+  String get folderDelete => 'Delete folder';
+
+  @override
+  String get folderDeleteConfirm =>
+      'Delete this folder and everything in it? This can\'t be undone.';
+
+  @override
+  String folderItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+      zero: 'Empty',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get folderEmpty => 'This folder is empty. Tap + to add something.';
+
+  @override
+  String get moveToFolder => 'Move to folder';
+
+  @override
+  String get moveTopLevel => 'Top level';
+
+  @override
+  String get duplicate => 'Duplicate';
+
+  @override
+  String get copySuffix => 'copy';
+
+  @override
+  String get mediaPlay => 'Play';
+
+  @override
+  String get mediaPause => 'Pause';
 }

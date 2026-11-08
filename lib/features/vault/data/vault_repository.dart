@@ -10,6 +10,7 @@ import '../../../utils/crypto_service.dart';
 import '../../../utils/vault_storage.dart';
 import '../../lock/data/vault_session.dart';
 import 'file_item.dart';
+import 'folder_item.dart';
 import 'note.dart';
 import 'vault_item.dart';
 
@@ -104,12 +105,17 @@ class VaultRepository {
   // ------------------------------------------------------------------ notes
 
   /// Creates and stores a new note.
-  Future<Note> createNote({required String title, required String body}) async {
+  Future<Note> createNote({
+    required String title,
+    required String body,
+    String? folderId,
+  }) async {
     final now = _clock().toUtc();
     final note = Note(
       id: _uuid.v4(),
       title: title,
       body: body,
+      folderId: folderId,
       createdAt: now,
       updatedAt: now,
     );
@@ -138,6 +144,7 @@ class VaultRepository {
     String? mimeType,
     FileKind? kind,
     Uint8List? thumbnail,
+    String? folderId,
   }) async {
     final id = _uuid.v4();
     final itemKey = _crypto.newKey();
@@ -178,9 +185,12 @@ class VaultRepository {
         size: size,
         kind:
             kind ??
-            (type.startsWith('image/') ? FileKind.photo : FileKind.document),
+            (type.startsWith('image/') || type.startsWith('video/')
+                ? FileKind.photo
+                : FileKind.document),
         chunkSize: chunkSize,
         chunkCount: index,
+        folderId: folderId,
         createdAt: now,
         updatedAt: now,
         thumbnail: thumbnail,
@@ -195,13 +205,15 @@ class VaultRepository {
     }
   }
 
-  /// Renames [item] or moves it between photos and documents. The content
+  /// Renames [item], moves it between photos and documents or into another
+  /// folder (pass `null` as [folderId] for the top level). The content
   /// stays untouched.
   Future<FileItem> updateFile(
     FileItem item, {
     String? name,
     FileKind? kind,
     Uint8List? thumbnail,
+    Object? folderId = unchanged,
   }) async {
     final bytes = await _storage.readItem(item.id);
     if (bytes == null) throw const CorruptContentException('item missing');
@@ -211,6 +223,7 @@ class VaultRepository {
         name: name,
         kind: kind,
         thumbnail: thumbnail,
+        folderId: folderId,
         updatedAt: _clock().toUtc(),
       );
       await _writeMeta(updated, meta.itemKey);
@@ -218,6 +231,59 @@ class VaultRepository {
     } finally {
       CryptoService.wipe(meta.itemKey);
     }
+  }
+
+  /// Makes an independent copy of [item]: the content is decrypted and
+  /// encrypted again with a new item key.
+  Future<FileItem> copyFile(
+    FileItem item, {
+    String? name,
+    FileKind? kind,
+    String? folderId,
+  }) => importStream(
+    name: name ?? item.name,
+    content: openContent(item),
+    mimeType: item.mimeType,
+    kind: kind ?? item.kind,
+    thumbnail: item.thumbnail,
+    folderId: folderId,
+  );
+
+  // ---------------------------------------------------------------- folders
+
+  /// Creates a folder in [section], inside [parentId] or at the top level.
+  Future<FolderItem> createFolder({
+    required String name,
+    required VaultSection section,
+    String? parentId,
+  }) async {
+    final now = _clock().toUtc();
+    final folder = FolderItem(
+      id: _uuid.v4(),
+      name: name,
+      section: section,
+      folderId: parentId,
+      createdAt: now,
+      updatedAt: now,
+    );
+    await _writeMeta(folder, _crypto.newKey());
+    return folder;
+  }
+
+  /// Renames [folder] or moves it (pass `null` as [parentId] for the top
+  /// level).
+  Future<FolderItem> updateFolder(
+    FolderItem folder, {
+    String? name,
+    Object? parentId = unchanged,
+  }) async {
+    final updated = folder.copyWith(
+      name: name,
+      folderId: parentId,
+      updatedAt: _clock().toUtc(),
+    );
+    await _writeMeta(updated, _crypto.newKey());
+    return updated;
   }
 
   /// Streams the decrypted content of [item] from byte [start] up to (not
@@ -307,6 +373,7 @@ class VaultRepository {
         // Items written before files existed have no type and are notes.
         final item = switch (json['type']) {
           FileItem.type => FileItem.fromJson(json),
+          FolderItem.type => FolderItem.fromJson(json),
           _ => Note.fromJson(json),
         };
         if (item.id != id) throw const FormatException('Id mismatch');

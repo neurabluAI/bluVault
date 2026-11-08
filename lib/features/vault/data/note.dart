@@ -9,6 +9,7 @@ class Note extends VaultItem {
     required this.body,
     required super.createdAt,
     required super.updatedAt,
+    super.folderId,
   });
 
   /// Restores a note serialised with [toJson].
@@ -16,6 +17,7 @@ class Note extends VaultItem {
     id: json['id'] as String,
     title: json['title'] as String,
     body: json['body'] as String,
+    folderId: json['folderId'] as String?,
     createdAt: DateTime.parse(json['createdAt'] as String),
     updatedAt: DateTime.parse(json['updatedAt'] as String),
   );
@@ -29,14 +31,28 @@ class Note extends VaultItem {
   /// Note text.
   final String body;
 
+  @override
+  VaultSection get section => VaultSection.notes;
+
+  @override
+  String get displayName => title;
+
   /// Whether the note has no title and no text.
   bool get isEmpty => title.trim().isEmpty && body.trim().isEmpty;
 
   /// Returns a copy with the given fields replaced.
-  Note copyWith({String? title, String? body, DateTime? updatedAt}) => Note(
+  Note copyWith({
+    String? title,
+    String? body,
+    Object? folderId = unchanged,
+    DateTime? updatedAt,
+  }) => Note(
     id: id,
     title: title ?? this.title,
     body: body ?? this.body,
+    folderId: identical(folderId, unchanged)
+        ? this.folderId
+        : folderId as String?,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -47,10 +63,11 @@ class Note extends VaultItem {
     'id': id,
     'title': title,
     'body': body,
+    if (folderId != null) 'folderId': folderId,
     'createdAt': createdAt.toUtc().toIso8601String(),
     'updatedAt': updatedAt.toUtc().toIso8601String(),
   };
 
   @override
-  List<Object?> get props => [id, title, body, createdAt, updatedAt];
+  List<Object?> get props => [id, title, body, folderId, createdAt, updatedAt];
 }

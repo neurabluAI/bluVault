@@ -40,7 +40,7 @@ abstract interface class PickerService {
   /// Takes a photo with the camera.
   Future<List<ImportSource>> takePhoto();
 
-  /// Picks photos from the photo library.
+  /// Picks photos and videos from the photo library.
   Future<List<ImportSource>> pickPhotos();
 
   /// Picks files from the Files app / document provider.
@@ -71,7 +71,7 @@ class PlatformPickerService implements PickerService {
 
   @override
   Future<List<ImportSource>> pickPhotos() async {
-    final photos = await _imagePicker.pickMultiImage();
+    final photos = await _imagePicker.pickMultipleMedia();
     return [for (final photo in photos) await _fromXFile(photo)];
   }
 

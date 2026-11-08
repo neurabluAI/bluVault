@@ -7,6 +7,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../data/file_item.dart';
+import '../data/folder_item.dart';
 import '../data/note.dart';
 import '../data/picker_service.dart';
 import '../data/thumbnail_generator.dart';
@@ -62,6 +63,81 @@ class VaultState extends Equatable {
       .whereType<FileItem>()
       .where((f) => f.kind == FileKind.document)
       .toList();
+
+  /// All folders.
+  List<FolderItem> get folders => items.whereType<FolderItem>().toList();
+
+  /// The folder with [id], or `null`.
+  FolderItem? folderById(String? id) => id == null
+      ? null
+      : items.whereType<FolderItem>().where((f) => f.id == id).firstOrNull;
+
+  /// The folder [item] is shown in. Items whose folder is missing (e.g.
+  /// damaged) or in another section are shown at the top level, so they
+  /// never disappear.
+  String? effectiveFolderId(VaultItem item) {
+    final folder = folderById(item.folderId);
+    return folder != null && folder.section == item.section ? folder.id : null;
+  }
+
+  /// Subfolders of [parentId] (or top-level folders) in [section], by name.
+  List<FolderItem> foldersIn(VaultSection section, String? parentId) =>
+      folders
+          .where(
+            (f) => f.section == section && effectiveFolderId(f) == parentId,
+          )
+          .toList()
+        ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+
+  /// Notes, photos or files (not folders) directly in [folderId] of
+  /// [section], newest first.
+  List<VaultItem> itemsIn(VaultSection section, String? folderId) => items
+      .where(
+        (i) =>
+            i is! FolderItem &&
+            i.section == section &&
+            effectiveFolderId(i) == folderId,
+      )
+      .toList();
+
+  /// Notes directly in [folderId].
+  List<Note> notesIn(String? folderId) =>
+      itemsIn(VaultSection.notes, folderId).cast<Note>();
+
+  /// Photos and videos directly in [folderId].
+  List<FileItem> photosIn(String? folderId) =>
+      itemsIn(VaultSection.photos, folderId).cast<FileItem>();
+
+  /// Documents directly in [folderId].
+  List<FileItem> documentsIn(String? folderId) =>
+      itemsIn(VaultSection.files, folderId).cast<FileItem>();
+
+  /// Everything inside [folderId], at any depth (not the folder itself).
+  List<VaultItem> descendantsOf(String folderId) {
+    final result = <VaultItem>[];
+    final pending = [folderId];
+    while (pending.isNotEmpty) {
+      final current = pending.removeLast();
+      for (final item in items) {
+        if (item.folderId == current) {
+          result.add(item);
+          if (item is FolderItem) pending.add(item.id);
+        }
+      }
+    }
+    return result;
+  }
+
+  /// The folders from the top level down to [folderId] ("Taxes › 2025").
+  List<FolderItem> pathTo(String? folderId) {
+    final path = <FolderItem>[];
+    var current = folderById(folderId);
+    while (current != null && path.length < 64) {
+      path.insert(0, current);
+      current = folderById(effectiveFolderId(current));
+    }
+    return path;
+  }
 
   /// Returns a copy with the given fields replaced.
   VaultState copyWith({
@@ -126,9 +202,14 @@ class VaultCubit extends Cubit<VaultState> {
     Note? existing,
     required String title,
     required String body,
+    String? folderId,
   }) async {
     final saved = existing == null
-        ? await repository.createNote(title: title, body: body)
+        ? await repository.createNote(
+            title: title,
+            body: body,
+            folderId: folderId,
+          )
         : await repository.updateNote(
             existing.copyWith(title: title, body: body),
           );
@@ -138,7 +219,10 @@ class VaultCubit extends Cubit<VaultState> {
 
   /// Encrypts the picked [sources] into the vault and deletes temporary
   /// plaintext copies. Returns how many were imported.
-  Future<int> importFiles(List<ImportSource> sources) async {
+  Future<int> importFiles(
+    List<ImportSource> sources, {
+    String? folderId,
+  }) async {
     if (sources.isEmpty) return 0;
     _emit(
       state.copyWith(
@@ -162,6 +246,7 @@ class VaultCubit extends Cubit<VaultState> {
           mimeType: source.mimeType,
           kind: source.kind,
           thumbnail: thumbnail,
+          folderId: folderId,
         );
         _upsert(item);
         imported++;
@@ -182,11 +267,13 @@ class VaultCubit extends Cubit<VaultState> {
     required String name,
     required Stream<List<int>> content,
     FileKind? kind,
+    String? folderId,
   }) async {
     final item = await repository.importStream(
       name: name,
       content: content,
       kind: kind,
+      folderId: folderId,
     );
     _upsert(item);
     unawaited(_addThumbnail(item));
@@ -212,21 +299,176 @@ class VaultCubit extends Cubit<VaultState> {
     }
   }
 
-  /// Renames a file or moves it between photos and documents.
+  /// Renames a file, moves it between photos and documents, or into
+  /// another folder. Moving it to the other section without a [folderId]
+  /// puts it at that section's top level.
   Future<FileItem> updateFile(
     FileItem item, {
     String? name,
     FileKind? kind,
+    Object? folderId = unchanged,
   }) async {
-    final updated = await repository.updateFile(item, name: name, kind: kind);
+    final changesSection = kind != null && kind != item.kind;
+    final updated = await repository.updateFile(
+      item,
+      name: name,
+      kind: kind,
+      folderId: changesSection && identical(folderId, unchanged)
+          ? null
+          : folderId,
+    );
     _upsert(updated);
     return updated;
   }
 
-  /// Deletes the item with [id].
+  // ---------------------------------------------------------------- folders
+
+  /// Creates a folder in [section], inside [parentId] or at the top level.
+  Future<FolderItem> createFolder({
+    required String name,
+    required VaultSection section,
+    String? parentId,
+  }) async {
+    final folder = await repository.createFolder(
+      name: name,
+      section: section,
+      parentId: parentId,
+    );
+    _upsert(folder);
+    return folder;
+  }
+
+  /// Renames [folder].
+  Future<FolderItem> renameFolder(FolderItem folder, String name) async {
+    final updated = await repository.updateFolder(folder, name: name);
+    _upsert(updated);
+    return updated;
+  }
+
+  /// Renames and/or moves [folder] in one step (`null` [parentId] = top
+  /// level). Throws [ArgumentError] for a move into itself.
+  Future<FolderItem> updateFolder(
+    FolderItem folder, {
+    String? name,
+    Object? parentId = unchanged,
+  }) async {
+    if (!identical(parentId, unchanged) &&
+        !canMove(folder, parentId as String?)) {
+      throw ArgumentError.value(parentId, 'parentId', 'invalid target');
+    }
+    final updated = await repository.updateFolder(
+      folder,
+      name: name,
+      parentId: parentId,
+    );
+    _upsert(updated);
+    return updated;
+  }
+
+  /// Whether [item] may be moved into [folderId] (`null` = top level): the
+  /// target must be in the same section, and a folder can't go into itself
+  /// or one of its subfolders.
+  bool canMove(VaultItem item, String? folderId) {
+    if (folderId == null) return true;
+    final target = state.folderById(folderId);
+    if (target == null || target.section != item.section) return false;
+    if (item is FolderItem) {
+      if (target.id == item.id) return false;
+      if (state.descendantsOf(item.id).any((d) => d.id == target.id)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /// Moves [item] into [folderId] (`null` = top level of its section).
+  ///
+  /// Throws [ArgumentError] if [canMove] says no.
+  Future<VaultItem> moveItem(VaultItem item, String? folderId) async {
+    if (!canMove(item, folderId)) {
+      throw ArgumentError.value(folderId, 'folderId', 'invalid target');
+    }
+    final VaultItem moved = switch (item) {
+      final Note note => await repository.updateNote(
+        note.copyWith(folderId: folderId),
+      ),
+      final FileItem file => await repository.updateFile(
+        file,
+        folderId: folderId,
+      ),
+      final FolderItem folder => await repository.updateFolder(
+        folder,
+        parentId: folderId,
+      ),
+      _ => throw ArgumentError.value(item, 'item'),
+    };
+    _upsert(moved);
+    return moved;
+  }
+
+  /// Copies [item] (a folder with everything inside it) into [folderId].
+  /// [name] renames the copy; [section] moves a file copy between photos
+  /// and files. Contents are re-encrypted with new keys.
+  Future<VaultItem> copyItem(
+    VaultItem item, {
+    String? folderId,
+    String? name,
+    VaultSection? section,
+  }) async {
+    switch (item) {
+      case final Note note:
+        final copy = await repository.createNote(
+          title: name ?? note.title,
+          body: note.body,
+          folderId: folderId,
+        );
+        _upsert(copy);
+        return copy;
+      case final FileItem file:
+        final target = section ?? file.section;
+        final copy = await repository.copyFile(
+          file,
+          name: name,
+          kind: target == VaultSection.photos
+              ? FileKind.photo
+              : FileKind.document,
+          folderId: folderId,
+        );
+        _upsert(copy);
+        return copy;
+      case final FolderItem folder:
+        final copy = await createFolder(
+          name: name ?? folder.name,
+          section: folder.section,
+          parentId: folderId,
+        );
+        final children = [
+          ...state.foldersIn(folder.section, folder.id),
+          ...state.itemsIn(folder.section, folder.id),
+        ];
+        for (final child in children) {
+          await copyItem(child, folderId: copy.id);
+        }
+        return copy;
+      default:
+        throw ArgumentError.value(item, 'item');
+    }
+  }
+
+  /// Deletes the item with [id]. Deleting a folder deletes everything in
+  /// it.
   Future<void> delete(String id) async {
+    final doomed = {id, for (final d in state.descendantsOf(id)) d.id};
+    // Contents first, so an interruption never leaves hidden orphans.
+    for (final itemId in doomed.where((d) => d != id)) {
+      await repository.delete(itemId);
+    }
     await repository.delete(id);
-    _emit(state.copyWith(items: state.items.where((i) => i.id != id).toList()));
+    _emit(
+      state.copyWith(
+        items: state.items.where((i) => !doomed.contains(i.id)).toList(),
+      ),
+    );
   }
 
   void _upsert(VaultItem item) {

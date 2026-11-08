@@ -1,0 +1,67 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../l10n/generated/app_localizations.dart';
+import '../../data/folder_item.dart';
+import '../../data/vault_item.dart';
+import '../../logic/vault_cubit.dart';
+
+/// Lets the user pick the folder to move [item] into. Returns the chosen
+/// folder id (`folderId: null` = top level), or `null` if cancelled.
+Future<({String? folderId})?> showFolderPicker(
+  BuildContext context,
+  VaultItem item,
+) {
+  final l10n = AppLocalizations.of(context);
+  final vault = context.read<VaultCubit>();
+  final state = vault.state;
+  final current = state.effectiveFolderId(item);
+
+  // Flatten the folder tree of the item's section, depth first.
+  final rows = <(FolderItem, int)>[];
+  void walk(String? parentId, int depth) {
+    for (final folder in state.foldersIn(item.section, parentId)) {
+      if (!vault.canMove(item, folder.id)) continue; // itself / its children
+      rows.add((folder, depth));
+      walk(folder.id, depth + 1);
+    }
+  }
+
+  walk(null, 0);
+
+  return showModalBottomSheet<({String? folderId})>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (context) => SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.7,
+        ),
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            ListTile(title: Text(l10n.moveToFolder)),
+            ListTile(
+              leading: const Icon(Icons.home_outlined),
+              title: Text(l10n.moveTopLevel),
+              enabled: current != null,
+              onTap: () => Navigator.of(context).pop((folderId: null)),
+            ),
+            for (final (folder, depth) in rows)
+              ListTile(
+                contentPadding: EdgeInsetsDirectional.only(
+                  start: 16.0 + depth * 24,
+                  end: 16,
+                ),
+                leading: const Icon(Icons.folder_outlined),
+                title: Text(folder.name),
+                enabled: folder.id != current,
+                onTap: () => Navigator.of(context).pop((folderId: folder.id)),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+}

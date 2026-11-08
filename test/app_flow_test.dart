@@ -140,6 +140,11 @@ void main() {
       until: find.text('No notes yet. Tap + to add one.'),
     );
 
+    // The + button adds to the visible tab, so go to Files first.
+    await tester.tap(find.text('Files'));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Import files'));
@@ -147,10 +152,6 @@ void main() {
     // (non-fake-time) import finishes.
     await tester.pump();
     await settleReal(tester, until: find.textContaining('original stays'));
-    await tester.tap(find.text('Files'));
-    for (var i = 0; i < 10; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
     await settleReal(tester, until: find.text('passwords.txt'));
     expect(find.text('passwords.txt'), findsOneWidget);
     expect(picker.cleanedUp, isTrue);

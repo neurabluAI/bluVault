@@ -7,9 +7,8 @@ import '../../network_drive/ui/network_drive_screen.dart';
 import '../../settings/ui/settings_screen.dart';
 import '../logic/vault_cubit.dart';
 import 'widgets/add_item_sheet.dart';
-import 'widgets/file_list.dart';
-import 'widgets/note_list.dart';
-import 'widgets/photo_grid.dart';
+import '../data/vault_item.dart';
+import 'widgets/section_content.dart';
 
 /// The unlocked vault: notes, photos and files in three tabs.
 class VaultHomeScreen extends StatelessWidget {
@@ -64,10 +63,17 @@ class VaultHomeScreen extends StatelessWidget {
               ],
             ),
           ),
-          floatingActionButton: FloatingActionButton(
-            tooltip: l10n.addNote,
-            onPressed: () => showAddItemSheet(context),
-            child: const Icon(Icons.add),
+          floatingActionButton: Builder(
+            // Below the DefaultTabController: adds to the visible tab.
+            builder: (context) => FloatingActionButton(
+              tooltip: l10n.addNote,
+              onPressed: () => showAddItemSheet(
+                context,
+                section:
+                    VaultSection.values[DefaultTabController.of(context).index],
+              ),
+              child: const Icon(Icons.add),
+            ),
           ),
           body: BlocBuilder<VaultCubit, VaultState>(
             buildWhen: (a, b) =>
@@ -98,7 +104,11 @@ class VaultHomeScreen extends StatelessWidget {
                     ),
                   const Expanded(
                     child: TabBarView(
-                      children: [NoteList(), PhotoGrid(), FileList()],
+                      children: [
+                        SectionContent(section: VaultSection.notes),
+                        SectionContent(section: VaultSection.photos),
+                        SectionContent(section: VaultSection.files),
+                      ],
                     ),
                   ),
                 ],

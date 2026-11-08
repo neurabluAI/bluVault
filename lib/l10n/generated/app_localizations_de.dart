@@ -174,7 +174,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get addTakePhoto => 'Foto aufnehmen';
 
   @override
-  String get addChoosePhotos => 'Fotos auswählen';
+  String get addChoosePhotos => 'Fotos & Videos auswählen';
 
   @override
   String get addImportFiles => 'Dateien importieren';
@@ -370,4 +370,57 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get driveUnblock => 'Wieder erlauben';
+
+  @override
+  String get newFolder => 'Neuer Ordner';
+
+  @override
+  String get folderNameHint => 'Ordnername';
+
+  @override
+  String get folderCreate => 'Erstellen';
+
+  @override
+  String get folderRename => 'Ordner umbenennen';
+
+  @override
+  String get folderDelete => 'Ordner löschen';
+
+  @override
+  String get folderDeleteConfirm =>
+      'Diesen Ordner mit allem Inhalt löschen? Das kann nicht rückgängig gemacht werden.';
+
+  @override
+  String folderItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Elemente',
+      one: '1 Element',
+      zero: 'Leer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get folderEmpty =>
+      'Dieser Ordner ist leer. Tippe auf +, um etwas hinzuzufügen.';
+
+  @override
+  String get moveToFolder => 'In Ordner verschieben';
+
+  @override
+  String get moveTopLevel => 'Oberste Ebene';
+
+  @override
+  String get duplicate => 'Duplizieren';
+
+  @override
+  String get copySuffix => 'Kopie';
+
+  @override
+  String get mediaPlay => 'Abspielen';
+
+  @override
+  String get mediaPause => 'Pause';
 }

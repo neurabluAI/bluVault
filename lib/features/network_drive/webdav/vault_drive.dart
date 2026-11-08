@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import '../../vault/data/file_item.dart';
+import '../../vault/data/folder_item.dart';
 import '../../vault/data/note.dart';
 import '../../vault/data/vault_item.dart';
 import '../../vault/logic/vault_cubit.dart';
@@ -9,54 +10,82 @@ import '../../vault/logic/vault_cubit.dart';
 /// The three top-level folders of the network drive.
 enum DriveFolder {
   /// Notes as Markdown files.
-  notes('Notes'),
+  notes('Notes', VaultSection.notes),
 
-  /// Photos.
-  photos('Photos'),
+  /// Photos and videos.
+  photos('Photos', VaultSection.photos),
 
   /// Other files.
-  files('Files');
+  files('Files', VaultSection.files);
 
-  const DriveFolder(this.label);
+  const DriveFolder(this.label, this.section);
 
   /// Folder name shown in Finder.
   final String label;
 
+  /// The vault section it shows.
+  final VaultSection section;
+
   /// Returns the folder named [label], or `null`.
   static DriveFolder? byLabel(String label) =>
       values.where((f) => f.label == label).firstOrNull;
+
+  /// Returns the drive folder showing [section].
+  static DriveFolder of(VaultSection section) =>
+      values.firstWhere((f) => f.section == section);
 }
 
 /// Something at a path of the network drive.
 sealed class DriveEntry {
   const DriveEntry();
+
+  /// Whether this is a folder (WebDAV collection).
+  bool get isCollection => false;
 }
 
 /// The drive's root folder.
 final class RootEntry extends DriveEntry {
   /// Creates the entry.
   const RootEntry();
+
+  @override
+  bool get isCollection => true;
 }
 
-/// One of the top-level folders.
-final class FolderEntry extends DriveEntry {
+/// One of the top-level folders (Notes, Photos, Files).
+final class SectionEntry extends DriveEntry {
   /// Creates the entry for [folder].
-  const FolderEntry(this.folder);
+  const SectionEntry(this.folder);
 
-  /// The folder.
+  /// The top-level folder.
   final DriveFolder folder;
+
+  @override
+  bool get isCollection => true;
 }
 
-/// A vault item shown as a file.
+/// A folder created in the vault.
+final class FolderEntry extends DriveEntry {
+  /// Creates the entry.
+  const FolderEntry(this.folder, this.name);
+
+  /// The vault folder.
+  final FolderItem folder;
+
+  /// Name shown in Finder.
+  final String name;
+
+  @override
+  bool get isCollection => true;
+}
+
+/// A note or file shown as a file.
 final class ItemEntry extends DriveEntry {
   /// Creates the entry.
-  const ItemEntry(this.item, this.folder, this.name);
+  const ItemEntry(this.item, this.name);
 
-  /// The vault item.
+  /// The vault item (a [Note] or a [FileItem]).
   final VaultItem item;
-
-  /// Folder it's shown in.
-  final DriveFolder folder;
 
   /// File name shown in Finder.
   final String name;
@@ -97,11 +126,11 @@ class DriveException implements Exception {
   String toString() => 'DriveException($status): $message';
 }
 
-/// Maps the vault onto a small virtual file system:
+/// Maps the vault onto a virtual file system:
 /// ```
-/// /Notes/<title>.md
-/// /Photos/<name>
-/// /Files/<name>
+/// /Notes/<folders…>/<title>.md
+/// /Photos/<folders…>/<name>
+/// /Files/<folders…>/<name>
 /// ```
 /// Reads and writes go through [VaultCubit], so the app's UI updates live
 /// and everything is encrypted the same way as items added in the app.
@@ -113,7 +142,7 @@ class VaultDrive {
   /// The vault contents.
   final VaultCubit vault;
 
-  /// Folders that are not shared.
+  /// Top-level folders that are not shared.
   final Set<DriveFolder> excluded;
 
   /// Name of the Spotlight marker file at the root.
@@ -123,7 +152,7 @@ class VaultDrive {
   final Map<String, Uint8List> _junk = {};
   Future<void> _changes = Future.value();
 
-  /// Runs short changes (save, delete, rename) one at a time.
+  /// Runs changes (save, delete, move, copy) one at a time.
   ///
   /// Upload bodies are never received inside this queue: clients like
   /// Finder stream a file only as fast as they copy it, while sending other
@@ -134,7 +163,7 @@ class VaultDrive {
     return result;
   }
 
-  /// Folders currently shared.
+  /// Top-level folders currently shared.
   List<DriveFolder> get sharedFolders =>
       DriveFolder.values.where((f) => !excluded.contains(f)).toList();
 
@@ -155,44 +184,85 @@ class VaultDrive {
         'Thumbs.db',
       }.contains(name);
 
+  // ---------------------------------------------------------------- reading
+
   /// Returns the entry at [segments] (decoded path parts), or `null`.
   DriveEntry? resolve(List<String> segments) {
-    final path = segments.join('/');
-    final junk = _junk[path];
-    if (junk != null) return JunkEntry(path, junk);
+    final junk = _junk[segments.join('/')];
+    if (junk != null) return JunkEntry(segments.join('/'), junk);
     if (segments.isEmpty) return const RootEntry();
     if (segments.any((s) => s == '..' || s == '.' || s.isEmpty)) return null;
     if (segments.length == 1 && segments.single == neverIndexName) {
       return const NeverIndexEntry();
     }
-    final folder = DriveFolder.byLabel(segments.first);
-    if (folder == null || excluded.contains(folder)) return null;
-    if (segments.length == 1) return FolderEntry(folder);
-    if (segments.length != 2) return null;
-    // Finder treats names case-insensitively, and so do we.
-    final wanted = segments[1].toLowerCase();
-    return entriesOf(folder)
-        .where((e) => e.name.toLowerCase() == wanted)
+    final top = DriveFolder.byLabel(segments.first);
+    if (top == null || excluded.contains(top)) return null;
+    DriveEntry current = SectionEntry(top);
+    for (final segment in segments.skip(1)) {
+      final next = _child(current, segment);
+      if (next == null) return null;
+      current = next;
+    }
+    return current;
+  }
+
+  DriveEntry? _child(DriveEntry parent, String name) {
+    final wanted = name.toLowerCase();
+    return childrenOf(parent)
+        .where((c) => _nameOf(c).toLowerCase() == wanted)
         .firstOrNull;
   }
 
-  /// The items in [folder] with unique, file-system-safe names.
+  /// The entries directly inside the collection [parent], with unique,
+  /// file-system-safe names.
   ///
-  /// Names are assigned oldest first, so an item keeps its name when newer
-  /// items with the same name appear ("Report.pdf", "Report (2).pdf").
-  List<ItemEntry> entriesOf(DriveFolder folder) {
-    final items =
-        vault.state.items.where((i) => _folderOf(i) == folder).toList()
-          ..sort((a, b) {
-            final byDate = a.createdAt.compareTo(b.createdAt);
-            return byDate != 0 ? byDate : a.id.compareTo(b.id);
-          });
+  /// Folders are named first, then items oldest first, so an item keeps its
+  /// name when newer ones with the same name appear ("Report (2).pdf").
+  List<DriveEntry> childrenOf(DriveEntry parent) {
+    switch (parent) {
+      case RootEntry():
+        return [for (final f in sharedFolders) SectionEntry(f)];
+      case SectionEntry(:final folder):
+        return _childrenIn(folder.section, null);
+      case FolderEntry(:final folder):
+        return _childrenIn(folder.section, folder.id);
+      default:
+        return const [];
+    }
+  }
+
+  List<DriveEntry> _childrenIn(VaultSection section, String? folderId) {
+    final state = vault.state;
     final used = <String>{};
+    final folders = state.foldersIn(section, folderId).toList()
+      ..sort(_oldestFirst);
+    final items = state.itemsIn(section, folderId).toList()..sort(_oldestFirst);
     return [
-      for (final item in items)
-        ItemEntry(item, folder, _unique(_baseName(item), used)),
+      for (final f in folders)
+        FolderEntry(
+          f,
+          _unique(_sanitize(f.name, 'Folder'), used, isFolder: true),
+        ),
+      for (final i in items) ItemEntry(i, _unique(_baseName(i), used)),
     ];
   }
+
+  static int _oldestFirst(VaultItem a, VaultItem b) {
+    final byDate = a.createdAt.compareTo(b.createdAt);
+    return byDate != 0 ? byDate : a.id.compareTo(b.id);
+  }
+
+  static String _nameOf(DriveEntry entry) => switch (entry) {
+    SectionEntry(:final folder) => folder.label,
+    FolderEntry(:final name) => name,
+    ItemEntry(:final name) => name,
+    JunkEntry(:final path) => path.split('/').last,
+    NeverIndexEntry() => neverIndexName,
+    RootEntry() => '',
+  };
+
+  /// Name of [entry] as shown in Finder.
+  String nameOf(DriveEntry entry) => _nameOf(entry);
 
   /// Size in bytes of the file at [entry].
   int sizeOf(DriveEntry entry) => switch (entry) {
@@ -224,53 +294,74 @@ class VaultDrive {
     }
   }
 
+  // ---------------------------------------------------------------- writing
+
+  /// The section and folder a new entry at [segments] would go into.
+  /// Files dropped onto the root go to Files.
+  ({VaultSection section, String? folderId}) _target(List<String> segments) {
+    if (segments.length == 1) {
+      if (excluded.contains(DriveFolder.files)) {
+        throw const DriveException(409, 'Files not shared');
+      }
+      return (section: VaultSection.files, folderId: null);
+    }
+    final parent = resolve(segments.sublist(0, segments.length - 1));
+    return switch (parent) {
+      SectionEntry(:final folder) => (section: folder.section, folderId: null),
+      FolderEntry(:final folder) => (
+        section: folder.section,
+        folderId: folder.id,
+      ),
+      _ => throw const DriveException(409, 'parent folder missing'),
+    };
+  }
+
   /// Writes [body] to [segments]. Returns `true` if a new file was created.
-  ///
-  /// Throws [DriveException] for paths that can't hold files.
   Future<bool> put(List<String> segments, Stream<List<int>> body) async {
     if (segments.isEmpty) throw const DriveException(405, 'root');
     final name = segments.last;
     if (isJunk(name)) return _putJunk(segments.join('/'), body);
-
-    // Files dropped onto the root go to Files.
-    final List<String> target = segments.length == 1
-        ? [DriveFolder.files.label, name]
-        : segments;
-    if (target.length != 2) throw const DriveException(409, 'no subfolders');
-    final folder = DriveFolder.byLabel(target.first);
-    if (folder == null || excluded.contains(folder)) {
-      throw const DriveException(409, 'unknown folder');
+    if (resolve(segments)?.isCollection ?? false) {
+      throw const DriveException(405, 'is a folder');
     }
+    final target = _target(segments);
 
-    if (folder == DriveFolder.notes) {
+    if (target.section == VaultSection.notes) {
       // Receive the whole body first, then save in the change queue.
       final text = await utf8.decoder.bind(body).join();
       return _serialized(() async {
-        if (resolve(target) case ItemEntry(item: final Note note)) {
+        if (resolve(segments) case ItemEntry(item: final Note note)) {
           await vault.saveNote(existing: note, title: note.title, body: text);
           return false;
         }
-        await vault.saveNote(title: _stripMarkdownExtension(name), body: text);
+        await vault.saveNote(
+          title: _stripMarkdownExtension(name),
+          body: text,
+          folderId: target.folderId,
+        );
         return true;
       });
     }
 
     // Encrypt the upload as a new item while it streams in (outside the
     // queue), then replace whatever had this name before.
-    final before = resolve(target);
+    final before = resolve(segments);
     final created = await vault.importStream(
       name: name,
       content: body,
-      kind: folder == DriveFolder.photos ? FileKind.photo : FileKind.document,
+      kind: target.section == VaultSection.photos
+          ? FileKind.photo
+          : FileKind.document,
+      folderId: target.folderId,
     );
     return _serialized(() async {
       final stale = <String>{
         if (before is ItemEntry) before.item.id,
-        for (final e in entriesOf(folder))
-          if (e.item.id != created.id &&
-              e.item is FileItem &&
-              (e.item as FileItem).name.toLowerCase() == name.toLowerCase())
-            e.item.id,
+        for (final i in vault.state.itemsIn(target.section, target.folderId))
+          if (i.id != created.id &&
+              i is FileItem &&
+              i.name.toLowerCase() == name.toLowerCase())
+            i.id,
       };
       for (final id in stale) {
         await vault.delete(id);
@@ -279,17 +370,31 @@ class VaultDrive {
     });
   }
 
-  /// Deletes [entry].
+  /// Creates a folder at [segments].
+  Future<void> mkcol(List<String> segments) => _serialized(() async {
+    if (segments.length < 2) throw const DriveException(405, 'top level');
+    if (resolve(segments) != null) throw const DriveException(405, 'exists');
+    final target = _target(segments);
+    await vault.createFolder(
+      name: _sanitize(segments.last, 'Folder'),
+      section: target.section,
+      parentId: target.folderId,
+    );
+  });
+
+  /// Deletes [entry]; folders with everything inside.
   Future<void> delete(DriveEntry entry) => _serialized(() => _delete(entry));
 
   Future<void> _delete(DriveEntry entry) async {
     switch (entry) {
       case ItemEntry(:final item):
         await vault.delete(item.id);
+      case FolderEntry(:final folder):
+        await vault.delete(folder.id);
       case JunkEntry(:final path):
         _junk.remove(path);
       default:
-        throw const DriveException(403, 'cannot delete folders');
+        throw const DriveException(403, 'cannot delete top-level folders');
     }
   }
 
@@ -299,52 +404,119 @@ class VaultDrive {
     DriveEntry entry,
     List<String> destination, {
     required bool overwrite,
-  }) => _serialized(() => _move(entry, destination, overwrite: overwrite));
+  }) => _serialized(
+    () => _transfer(entry, destination, overwrite: overwrite, copy: false),
+  );
 
-  Future<bool> _move(
+  /// Copies [entry] to [destination]; folders with everything inside
+  /// unless [shallow]. Returns `true` if the destination didn't exist.
+  Future<bool> copy(
     DriveEntry entry,
     List<String> destination, {
     required bool overwrite,
+    bool shallow = false,
+  }) => _serialized(
+    () => _transfer(
+      entry,
+      destination,
+      overwrite: overwrite,
+      copy: true,
+      shallow: shallow,
+    ),
+  );
+
+  Future<bool> _transfer(
+    DriveEntry entry,
+    List<String> destination, {
+    required bool overwrite,
+    required bool copy,
+    bool shallow = false,
   }) async {
     if (destination.isEmpty) throw const DriveException(403, 'root');
     if (entry is JunkEntry) {
-      _junk.remove(entry.path);
+      if (!copy) _junk.remove(entry.path);
       _junk[destination.join('/')] = entry.bytes;
       return true;
     }
-    if (entry is! ItemEntry) throw const DriveException(403, 'folders');
-    if (destination.length != 2) throw const DriveException(409, 'subfolder');
-    final folder = DriveFolder.byLabel(destination.first);
-    if (folder == null || excluded.contains(folder)) {
-      throw const DriveException(409, 'unknown folder');
-    }
-    final isNote = entry.item is Note;
-    if (isNote != (folder == DriveFolder.notes)) {
+    final VaultItem item = switch (entry) {
+      ItemEntry(:final item) => item,
+      FolderEntry(:final folder) => folder,
+      _ => throw const DriveException(403, 'top-level folders are fixed'),
+    };
+    final target = _target(destination);
+    final name = destination.last;
+
+    // Notes stay notes; folders stay in their section.
+    final isNote = item is Note;
+    if (isNote != (target.section == VaultSection.notes)) {
       throw const DriveException(403, 'notes and files cannot be mixed');
     }
-    final name = destination.last;
-    final existing = resolve(destination);
-    if (existing is ItemEntry && existing.item.id == entry.item.id) {
-      return false;
+    if (item is FolderItem && item.section != target.section) {
+      throw const DriveException(403, 'folders stay in their section');
     }
+    if (!copy && !vault.canMove(item, target.folderId)) {
+      throw const DriveException(409, 'cannot move a folder into itself');
+    }
+
+    final existing = resolve(destination);
     if (existing != null) {
+      final existingId = switch (existing) {
+        ItemEntry(:final item) => item.id,
+        FolderEntry(:final folder) => folder.id,
+        _ => null,
+      };
+      if (existingId == item.id) return false;
       if (!overwrite) throw const DriveException(412, 'exists');
+      if (item is FolderItem &&
+          existingId != null &&
+          vault.state.descendantsOf(existingId).any((d) => d.id == item.id)) {
+        throw const DriveException(409, 'would delete the source');
+      }
       await _delete(existing);
     }
-    switch (entry.item) {
-      case final Note note:
-        await vault.saveNote(
-          existing: note,
-          title: _stripMarkdownExtension(name),
-          body: note.body,
+
+    final title = _stripMarkdownExtension(name);
+    if (copy) {
+      if (item is FolderItem && shallow) {
+        await vault.createFolder(
+          name: name,
+          section: item.section,
+          parentId: target.folderId,
         );
+      } else {
+        await vault.copyItem(
+          item,
+          folderId: target.folderId,
+          name: isNote ? title : name,
+          section: target.section,
+        );
+      }
+      return existing == null;
+    }
+
+    switch (item) {
+      case final Note note:
+        await vault.saveNote(existing: note, title: title, body: note.body);
+        if (note.folderId != target.folderId) {
+          await vault.moveItem(
+            vault.state.items.firstWhere((i) => i.id == note.id),
+            target.folderId,
+          );
+        }
       case final FileItem file:
         await vault.updateFile(
           file,
           name: name,
-          kind: folder == DriveFolder.photos
+          kind: target.section == VaultSection.photos
               ? FileKind.photo
               : FileKind.document,
+          folderId: target.folderId,
+        );
+      case final FolderItem folder:
+        await vault.updateFolder(
+          folder,
+          name: _sanitize(name, 'Folder'),
+          parentId: target.folderId,
         );
     }
     return existing == null;
@@ -367,12 +539,6 @@ class VaultDrive {
     return created;
   }
 
-  static DriveFolder _folderOf(VaultItem item) => switch (item) {
-    Note() => DriveFolder.notes,
-    FileItem(kind: FileKind.photo) => DriveFolder.photos,
-    _ => DriveFolder.files,
-  };
-
   static String _baseName(VaultItem item) => switch (item) {
     final Note note => '${_sanitize(note.title, 'Untitled')}.md',
     final FileItem file => _sanitize(file.name, 'File'),
@@ -391,10 +557,14 @@ class VaultDrive {
     return cleaned.length > 200 ? cleaned.substring(0, 200) : cleaned;
   }
 
-  static String _unique(String name, Set<String> used) {
+  static String _unique(
+    String name,
+    Set<String> used, {
+    bool isFolder = false,
+  }) {
     var candidate = name;
     var n = 2;
-    final dot = name.lastIndexOf('.');
+    final dot = isFolder ? -1 : name.lastIndexOf('.');
     final stem = dot > 0 ? name.substring(0, dot) : name;
     final ext = dot > 0 ? name.substring(dot) : '';
     while (!used.add(candidate.toLowerCase())) {

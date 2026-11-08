@@ -28,6 +28,7 @@ class FileItem extends VaultItem {
     required this.chunkCount,
     required super.createdAt,
     required super.updatedAt,
+    super.folderId,
     this.thumbnail,
   });
 
@@ -40,6 +41,7 @@ class FileItem extends VaultItem {
     kind: FileKind.values.byName(json['kind'] as String),
     chunkSize: json['chunkSize'] as int,
     chunkCount: json['chunkCount'] as int,
+    folderId: json['folderId'] as String?,
     createdAt: DateTime.parse(json['createdAt'] as String),
     updatedAt: DateTime.parse(json['updatedAt'] as String),
     thumbnail: json['thumb'] == null
@@ -71,6 +73,20 @@ class FileItem extends VaultItem {
   /// Small PNG preview for photos, if one could be made.
   final Uint8List? thumbnail;
 
+  @override
+  VaultSection get section =>
+      kind == FileKind.photo ? VaultSection.photos : VaultSection.files;
+
+  @override
+  String get displayName => name;
+
+  /// Whether the content is a video or audio file the app can play.
+  bool get isMedia =>
+      mimeType.startsWith('video/') || mimeType.startsWith('audio/');
+
+  /// Whether the content is a video.
+  bool get isVideo => mimeType.startsWith('video/');
+
   /// Whether the content is an image the app can show.
   bool get isImage => mimeType.startsWith('image/');
 
@@ -88,6 +104,7 @@ class FileItem extends VaultItem {
     FileKind? kind,
     DateTime? updatedAt,
     Uint8List? thumbnail,
+    Object? folderId = unchanged,
   }) => FileItem(
     id: id,
     name: name ?? this.name,
@@ -96,6 +113,9 @@ class FileItem extends VaultItem {
     kind: kind ?? this.kind,
     chunkSize: chunkSize,
     chunkCount: chunkCount,
+    folderId: identical(folderId, unchanged)
+        ? this.folderId
+        : folderId as String?,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     thumbnail: thumbnail ?? this.thumbnail,
@@ -111,6 +131,7 @@ class FileItem extends VaultItem {
     'kind': kind.name,
     'chunkSize': chunkSize,
     'chunkCount': chunkCount,
+    if (folderId != null) 'folderId': folderId,
     'createdAt': createdAt.toUtc().toIso8601String(),
     'updatedAt': updatedAt.toUtc().toIso8601String(),
     if (thumbnail != null) 'thumb': base64Encode(thumbnail!),
@@ -125,6 +146,7 @@ class FileItem extends VaultItem {
     kind,
     chunkSize,
     chunkCount,
+    folderId,
     createdAt,
     updatedAt,
     thumbnail,

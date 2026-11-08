@@ -353,7 +353,7 @@ abstract class AppLocalizations {
   /// No description provided for @addChoosePhotos.
   ///
   /// In en, this message translates to:
-  /// **'Choose photos'**
+  /// **'Choose photos & videos'**
   String get addChoosePhotos;
 
   /// No description provided for @addImportFiles.
@@ -667,6 +667,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Allow again'**
   String get driveUnblock;
+
+  /// No description provided for @newFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'New folder'**
+  String get newFolder;
+
+  /// No description provided for @folderNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder name'**
+  String get folderNameHint;
+
+  /// No description provided for @folderCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get folderCreate;
+
+  /// No description provided for @folderRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename folder'**
+  String get folderRename;
+
+  /// No description provided for @folderDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete folder'**
+  String get folderDelete;
+
+  /// No description provided for @folderDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this folder and everything in it? This can\'t be undone.'**
+  String get folderDeleteConfirm;
+
+  /// No description provided for @folderItemCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Empty} =1{1 item} other{{count} items}}'**
+  String folderItemCount(int count);
+
+  /// No description provided for @folderEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder is empty. Tap + to add something.'**
+  String get folderEmpty;
+
+  /// No description provided for @moveToFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to folder'**
+  String get moveToFolder;
+
+  /// No description provided for @moveTopLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Top level'**
+  String get moveTopLevel;
+
+  /// No description provided for @duplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get duplicate;
+
+  /// No description provided for @copySuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'copy'**
+  String get copySuffix;
+
+  /// No description provided for @mediaPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get mediaPlay;
+
+  /// No description provided for @mediaPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get mediaPause;
 }
 
 class _AppLocalizationsDelegate

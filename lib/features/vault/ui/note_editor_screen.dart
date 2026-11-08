@@ -8,15 +8,19 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../lock/ui/widgets/auto_lock_scope.dart';
 import '../data/note.dart';
 import '../logic/vault_cubit.dart';
+import 'widgets/folder_picker.dart';
 import 'widgets/secure_text_input.dart';
 
 /// Creates or edits a note. Changes are saved automatically.
 class NoteEditorScreen extends StatefulWidget {
   /// Creates the editor. Pass `null` for a new note.
-  const NoteEditorScreen({super.key, this.note});
+  const NoteEditorScreen({super.key, this.note, this.folderId});
 
   /// The note to edit, or `null` for a new one.
   final Note? note;
+
+  /// Folder a new note is created in (`null` = top level).
+  final String? folderId;
 
   @override
   State<NoteEditorScreen> createState() => _NoteEditorScreenState();
@@ -70,13 +74,33 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
     if (title == _savedTitle && body == _savedBody) return;
     if (_note == null && title.trim().isEmpty && body.trim().isEmpty) return;
     try {
-      _note = await _vault.saveNote(existing: _note, title: title, body: body);
+      _note = await _vault.saveNote(
+        existing: _note,
+        title: title,
+        body: body,
+        folderId: widget.folderId,
+      );
       _savedTitle = title;
       _savedBody = body;
     } on Object catch (e) {
       // Happens when the vault locked before the save started.
       developer.log('Note not saved', name: 'vault', error: e);
     }
+  }
+
+  Future<void> _move() async {
+    _flush();
+    await _pendingSave;
+    final note = _note;
+    if (note == null || !mounted) return;
+    // Use the latest stored version (saves update it).
+    final current = _vault.state.items.whereType<Note>().firstWhere(
+      (n) => n.id == note.id,
+      orElse: () => note,
+    );
+    final choice = await showFolderPicker(context, current);
+    if (choice == null) return;
+    _note = await _vault.moveItem(current, choice.folderId) as Note;
   }
 
   Future<void> _confirmDelete() async {
@@ -123,6 +147,11 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
     return Scaffold(
       appBar: AppBar(
         actions: [
+          IconButton(
+            tooltip: l10n.moveToFolder,
+            icon: const Icon(Icons.drive_file_move_outlined),
+            onPressed: _move,
+          ),
           IconButton(
             tooltip: l10n.noteDelete,
             icon: const Icon(Icons.delete_outline),

@@ -9,19 +9,28 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/file_item.dart';
 import '../../logic/vault_cubit.dart';
 import 'file_icon.dart';
+import 'media_player.dart';
 
 /// Decrypts one file into memory and shows it: zoomable image, PDF, text,
 /// or a message for types the app can't show. Nothing is written to disk
 /// or handed to another app.
 class FileContent extends StatefulWidget {
   /// Creates the view for [item].
-  const FileContent({super.key, required this.item, this.onZoomChanged});
+  const FileContent({
+    super.key,
+    required this.item,
+    this.onZoomChanged,
+    this.active = true,
+  });
 
   /// The file to show.
   final FileItem item;
 
   /// Called when an image is zoomed in (`true`) or back to fit (`false`).
   final ValueChanged<bool>? onZoomChanged;
+
+  /// Whether this content is on screen (videos pause when not).
+  final bool active;
 
   /// Files above this size aren't decrypted for preview.
   static const int maxPreviewSize = 200 * 1024 * 1024;
@@ -92,6 +101,8 @@ class _FileContentState extends State<FileContent> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final item = widget.item;
+    // Videos and audio stream chunk by chunk, whatever their size.
+    if (item.isMedia) return MediaPlayer(item: item, active: widget.active);
     final bytes = _bytes;
     if (bytes == null) {
       return _Message(

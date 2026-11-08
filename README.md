@@ -108,17 +108,44 @@ Finder → **⌘K** → `https://<phone-ip>:8443`.
   app locks the vault" without exceptions.
 - **Bonjour:** the drive isn't announced over Bonjour, so you connect with ⌘K.
 - **Activity log:** kept for the current session only, not saved.
-- **No subfolders:** creating folders is refused, and copying folders from Finder
-  fails.
 - **Switching read-only / read-write** takes effect after reconnecting in Finder.
 - **Certificate warning:** the certificate is issued for `mobilevault.local` rather
   than the phone's changing IP, so Finder warns on connect until you trust it.
+
+## Folders, copying and video
+
+- **Folders** in Notes, Photos and Files, nested to any depth.
+  - In the app: the **+** button now adds to the visible tab or folder, and offers
+    "New folder".
+  - Folders can be renamed, moved (never into themselves), duplicated and deleted.
+    Deleting a folder deletes everything in it.
+  - Items whose folder is missing (for example damaged) appear at the top level
+    instead of disappearing.
+- **Move to folder and Duplicate** for notes, files and photos. A copy is decrypted
+  and encrypted again with a new key, so it's independent of the original.
+- **Network drive:**
+  - `MKCOL` creates folders, so dragging a whole folder from Finder works.
+  - `COPY` copies files and folders, including notes within Notes and files between
+    Photos and Files.
+  - Paths can be nested, e.g. `/Files/Taxes/2025/scan.pdf`.
+- **Videos and audio** play in the app.
+  - The platform players can only play files or URLs, so the app streams the
+    decrypted content over HTTP on **127.0.0.1**. It's never written to disk and
+    can't be reached from the network.
+  - Each item gets a random one-time token URL that's revoked when the player
+    closes or the vault locks.
+  - Byte ranges are decrypted chunk by chunk, so seeking is instant.
+  - "Choose photos & videos" imports videos from the library into Photos. Swiping
+    pauses a playing video.
+  - Platform settings: an Android network security config allows unencrypted
+    traffic to 127.0.0.1 only, and iOS sets `NSAllowsLocalNetworking`.
+  - Videos have no thumbnails yet; they show a play badge instead.
 
 ## Develop
 
 ```bash
 flutter pub get
-flutter test        # 117 tests: crypto, storage, lock, notes, files, auto-lock, WebDAV, app flows
+flutter test        # 145 tests: crypto, storage, lock, notes, files, folders, media, WebDAV, app flows
 flutter analyze
 flutter run
 ```

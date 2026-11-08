@@ -77,7 +77,7 @@
   "tabFiles": "Files",
   "addNote": "New note",
   "addTakePhoto": "Take photo",
-  "addChoosePhotos": "Choose photos",
+  "addChoosePhotos": "Choose photos & videos",
   "addImportFiles": "Import files",
   "photosEmpty": "No photos yet. Tap + to take or add one. Photos you add stay out of your gallery.",
   "filesEmpty": "No files yet. Tap + to import one.",
@@ -160,5 +160,26 @@
   "driveBlockedDevices": "Blocked devices",
   "driveBlockedGuessing": "Blocked after trying too many wrong passwords",
   "driveBlockedByYou": "Blocked by you",
-  "driveUnblock": "Allow again"
+  "driveUnblock": "Allow again",
+  "newFolder": "New folder",
+  "folderNameHint": "Folder name",
+  "folderCreate": "Create",
+  "folderRename": "Rename folder",
+  "folderDelete": "Delete folder",
+  "folderDeleteConfirm": "Delete this folder and everything in it? This can't be undone.",
+  "folderItemCount": "{count, plural, =0{Empty} =1{1 item} other{{count} items}}",
+  "@folderItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "folderEmpty": "This folder is empty. Tap + to add something.",
+  "moveToFolder": "Move to folder",
+  "moveTopLevel": "Top level",
+  "duplicate": "Duplicate",
+  "copySuffix": "copy",
+  "mediaPlay": "Play",
+  "mediaPause": "Pause"
 }
