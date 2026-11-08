@@ -28,7 +28,7 @@ void main() {
   late WebDavServer server;
   late HttpClient client;
   late List<AccessLogEntry> log;
-  var tooManyFailures = 0;
+  late List<String> blocked;
 
   setUpAll(() async {
     final created = generateSelfSigned();
@@ -51,14 +51,14 @@ void main() {
     await vault.load();
     drive = VaultDrive(vault);
     log = [];
-    tooManyFailures = 0;
+    blocked = [];
     server = WebDavServer(
       drive: drive,
       username: 'vault',
       password: 'k7m2-p9qx-4tdw',
       readOnly: false,
       onAccess: log.add,
-      onTooManyFailures: () => tooManyFailures++,
+      onClientBlocked: blocked.add,
     );
     await server.start(
       InternetAddress.loopbackIPv4,
@@ -108,17 +108,36 @@ void main() {
         final reply = await send('PROPFIND', '/', password: null);
         expect(reply.status, 401);
         expect(reply.headers.value('www-authenticate'), contains('Basic'));
-        expect(tooManyFailures, 0);
+        expect(blocked, isEmpty);
       },
     );
 
-    test('the 5th wrong password stops the session', () async {
-      for (var i = 0; i < 4; i++) {
+    test('a saved old password retried many times blocks nobody', () async {
+      // Finder retries the previous session's saved password, often in
+      // parallel; that must not lock the user out.
+      await Future.wait([
+        for (var i = 0; i < 30; i++)
+          send('PROPFIND', '/', password: 'old-pass'),
+      ]);
+      expect(blocked, isEmpty);
+      expect((await send('PROPFIND', '/')).status, 207);
+    });
+
+    test('10 different wrong passwords block that device', () async {
+      for (var i = 0; i < 9; i++) {
         expect((await send('PROPFIND', '/', password: 'guess$i')).status, 401);
       }
-      expect(tooManyFailures, 0);
-      await send('PROPFIND', '/', password: 'guess5');
-      expect(tooManyFailures, 1);
+      expect(blocked, isEmpty);
+      await send('PROPFIND', '/', password: 'guess9');
+      expect(blocked, ['127.0.0.1']);
+      // Even the right password is refused now.
+      expect((await send('PROPFIND', '/')).status, 403);
+
+      server.unblock('127.0.0.1');
+      expect((await send('PROPFIND', '/')).status, 207);
+      // The count starts over after unblocking.
+      await send('PROPFIND', '/', password: 'guess0');
+      expect((await send('PROPFIND', '/')).status, 207);
     });
 
     test('blocked clients are refused', () async {

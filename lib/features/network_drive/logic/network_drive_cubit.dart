@@ -21,9 +21,6 @@ enum DriveStopReason {
   /// No port could be opened.
   portUnavailable,
 
-  /// Someone entered the wrong password too often.
-  tooManyFailedLogins,
-
   /// Nothing was accessed for [NetworkDriveCubit.idleTimeout].
   idle,
 
@@ -44,6 +41,22 @@ class DriveClient extends Equatable {
 
   @override
   List<Object?> get props => [address, lastSeen];
+}
+
+/// A device that may not access the drive any more.
+class BlockedClient extends Equatable {
+  /// Creates the entry.
+  const BlockedClient({required this.address, required this.guessedPasswords});
+
+  /// IP address.
+  final String address;
+
+  /// Blocked automatically for trying too many passwords (`true`), or by
+  /// the user (`false`).
+  final bool guessedPasswords;
+
+  @override
+  List<Object?> get props => [address, guessedPasswords];
 }
 
 /// State of the network drive.
@@ -83,6 +96,7 @@ final class DriveSharing extends NetworkDriveState {
     required this.readOnly,
     required this.excluded,
     this.clients = const [],
+    this.blocked = const [],
     this.log = const [],
     this.lastActivity,
   });
@@ -105,6 +119,9 @@ final class DriveSharing extends NetworkDriveState {
   /// Devices that accessed the drive, most recent first.
   final List<DriveClient> clients;
 
+  /// Devices that are refused.
+  final List<BlockedClient> blocked;
+
   /// Recent requests, newest first.
   final List<AccessLogEntry> log;
 
@@ -116,6 +133,7 @@ final class DriveSharing extends NetworkDriveState {
     bool? readOnly,
     Set<DriveFolder>? excluded,
     List<DriveClient>? clients,
+    List<BlockedClient>? blocked,
     List<AccessLogEntry>? log,
     DateTime? lastActivity,
   }) => DriveSharing(
@@ -125,6 +143,7 @@ final class DriveSharing extends NetworkDriveState {
     readOnly: readOnly ?? this.readOnly,
     excluded: excluded ?? this.excluded,
     clients: clients ?? this.clients,
+    blocked: blocked ?? this.blocked,
     log: log ?? this.log,
     lastActivity: lastActivity ?? this.lastActivity,
   );
@@ -137,6 +156,7 @@ final class DriveSharing extends NetworkDriveState {
     readOnly,
     excluded,
     clients,
+    blocked,
     log,
     lastActivity,
   ];
@@ -198,8 +218,8 @@ class NetworkDriveCubit extends Cubit<NetworkDriveState> {
         onRequest: _onRequest,
         // Request lines (no credentials or content) in debug builds only.
         onDebug: kDebugMode ? (line) => debugPrint('[webdav] $line') : null,
-        onTooManyFailures: () =>
-            unawaited(stop(reason: DriveStopReason.tooManyFailedLogins)),
+        onClientBlocked: (client) =>
+            _addBlocked(client, guessedPasswords: true),
       );
       final port = await _bind(server, address, identity);
       if (port == null) {
@@ -286,12 +306,32 @@ class NetworkDriveCubit extends Cubit<NetworkDriveState> {
 
   /// Refuses all further requests from the client at [address].
   void blockClient(String address) {
+    _server?.blockedClients.add(address);
+    _addBlocked(address, guessedPasswords: false);
+  }
+
+  /// Lets a blocked device connect again.
+  void unblockClient(String address) {
     final current = state;
     if (current is! DriveSharing) return;
-    _server?.blockedClients.add(address);
+    _server?.unblock(address);
+    _emit(
+      current.copyWith(
+        blocked: current.blocked.where((b) => b.address != address).toList(),
+      ),
+    );
+  }
+
+  void _addBlocked(String address, {required bool guessedPasswords}) {
+    final current = state;
+    if (current is! DriveSharing) return;
     _emit(
       current.copyWith(
         clients: current.clients.where((c) => c.address != address).toList(),
+        blocked: [
+          BlockedClient(address: address, guessedPasswords: guessedPasswords),
+          ...current.blocked.where((b) => b.address != address),
+        ],
       ),
     );
   }

@@ -342,10 +342,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The drive couldn\'t be started on this network.';
 
   @override
-  String get driveStoppedFailedLogins =>
-      'Sharing stopped because a wrong password was entered too often.';
-
-  @override
   String get driveStoppedIdle =>
       'Sharing stopped after 10 minutes without access.';
 
@@ -356,4 +352,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String driveLastSeen(String time) {
     return 'Last access $time';
   }
+
+  @override
+  String get driveBlockedDevices => 'Blocked devices';
+
+  @override
+  String get driveBlockedGuessing =>
+      'Blocked after trying too many wrong passwords';
+
+  @override
+  String get driveBlockedByYou => 'Blocked by you';
+
+  @override
+  String get driveUnblock => 'Allow again';
 }

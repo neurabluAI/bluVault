@@ -70,19 +70,36 @@ void main() {
     await cubit.close();
   });
 
-  test('wrong passwords stop sharing', () async {
+  test('guessing passwords blocks the device, sharing continues', () async {
     final cubit = newCubit(address: InternetAddress.loopbackIPv4);
     await cubit.start();
-    final state = cubit.state as DriveSharing;
-    for (var i = 0; i < 5; i++) {
-      // The 5th attempt stops the server, which closes that connection.
-      await propfind(state, 'wrong').catchError((Object _) => 0);
+    var state = cubit.state as DriveSharing;
+    for (var i = 0; i < 10; i++) {
+      await propfind(state, 'wrong$i');
     }
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-    expect(
-      cubit.state,
-      const DriveOff(reason: DriveStopReason.tooManyFailedLogins),
-    );
+    state = cubit.state as DriveSharing;
+    expect(state.blocked, const [
+      BlockedClient(address: '127.0.0.1', guessedPasswords: true),
+    ]);
+    expect(await propfind(state, state.credentials.password), 403);
+
+    cubit.unblockClient('127.0.0.1');
+    state = cubit.state as DriveSharing;
+    expect(state.blocked, isEmpty);
+    expect(await propfind(state, state.credentials.password), 207);
+    await cubit.close();
+  });
+
+  test('a device blocked by the user can be allowed again', () async {
+    final cubit = newCubit(address: InternetAddress.loopbackIPv4);
+    await cubit.start();
+    cubit.blockClient('127.0.0.1');
+    var state = cubit.state as DriveSharing;
+    expect(state.blocked.single.guessedPasswords, isFalse);
+    expect(await propfind(state, state.credentials.password), 403);
+    cubit.unblockClient('127.0.0.1');
+    state = cubit.state as DriveSharing;
+    expect(await propfind(state, state.credentials.password), 207);
     await cubit.close();
   });
 

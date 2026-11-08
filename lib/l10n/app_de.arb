@@ -88,8 +88,11 @@
   "driveKeepOpen": "Lass diesen Bildschirm geöffnet. Die Freigabe endet, wenn du die App verlässt, das Handy sperrst oder 10 Minuten lang niemand zugreift.",
   "driveStoppedNoWifi": "Verbinde das Handy zuerst mit einem WLAN.",
   "driveStoppedPort": "Das Laufwerk konnte in diesem Netzwerk nicht gestartet werden.",
-  "driveStoppedFailedLogins": "Die Freigabe wurde beendet, weil zu oft ein falsches Passwort eingegeben wurde.",
   "driveStoppedIdle": "Die Freigabe wurde nach 10 Minuten ohne Zugriff beendet.",
   "driveStoppedFailed": "Die Freigabe konnte nicht gestartet werden.",
-  "driveLastSeen": "Letzter Zugriff {time}"
+  "driveLastSeen": "Letzter Zugriff {time}",
+  "driveBlockedDevices": "Gesperrte Geräte",
+  "driveBlockedGuessing": "Gesperrt nach zu vielen falschen Passwörtern",
+  "driveBlockedByYou": "Von dir gesperrt",
+  "driveUnblock": "Wieder erlauben"
 }

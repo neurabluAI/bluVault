@@ -626,12 +626,6 @@ abstract class AppLocalizations {
   /// **'The drive couldn\'t be started on this network.'**
   String get driveStoppedPort;
 
-  /// No description provided for @driveStoppedFailedLogins.
-  ///
-  /// In en, this message translates to:
-  /// **'Sharing stopped because a wrong password was entered too often.'**
-  String get driveStoppedFailedLogins;
-
   /// No description provided for @driveStoppedIdle.
   ///
   /// In en, this message translates to:
@@ -649,6 +643,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Last access {time}'**
   String driveLastSeen(String time);
+
+  /// No description provided for @driveBlockedDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked devices'**
+  String get driveBlockedDevices;
+
+  /// No description provided for @driveBlockedGuessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked after trying too many wrong passwords'**
+  String get driveBlockedGuessing;
+
+  /// No description provided for @driveBlockedByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked by you'**
+  String get driveBlockedByYou;
+
+  /// No description provided for @driveUnblock.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow again'**
+  String get driveUnblock;
 }
 
 class _AppLocalizationsDelegate

@@ -101,6 +101,30 @@ class SharingView extends StatelessWidget {
               child: Text(l10n.driveBlock),
             ),
           ),
+        if (state.blocked.isNotEmpty) ...[
+          const Divider(),
+          ListTile(title: Text(l10n.driveBlockedDevices)),
+          for (final blocked in state.blocked)
+            ListTile(
+              dense: true,
+              leading: Icon(
+                Icons.block,
+                color: blocked.guessedPasswords
+                    ? theme.colorScheme.error
+                    : null,
+              ),
+              title: Text(blocked.address),
+              subtitle: Text(
+                blocked.guessedPasswords
+                    ? l10n.driveBlockedGuessing
+                    : l10n.driveBlockedByYou,
+              ),
+              trailing: TextButton(
+                onPressed: () => cubit.unblockClient(blocked.address),
+                child: Text(l10n.driveUnblock),
+              ),
+            ),
+        ],
         if (state.log.isNotEmpty) ...[
           const Divider(),
           ListTile(title: Text(l10n.driveActivity)),

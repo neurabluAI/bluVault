@@ -147,7 +147,6 @@
   "driveKeepOpen": "Keep this screen open. Sharing stops when you leave the app, lock the phone, or after 10 minutes without access.",
   "driveStoppedNoWifi": "Connect the phone to a Wi-Fi network first.",
   "driveStoppedPort": "The drive couldn't be started on this network.",
-  "driveStoppedFailedLogins": "Sharing stopped because a wrong password was entered too often.",
   "driveStoppedIdle": "Sharing stopped after 10 minutes without access.",
   "driveStoppedFailed": "Sharing couldn't be started.",
   "driveLastSeen": "Last access {time}",
@@ -157,5 +156,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "driveBlockedDevices": "Blocked devices",
+  "driveBlockedGuessing": "Blocked after trying too many wrong passwords",
+  "driveBlockedByYou": "Blocked by you",
+  "driveUnblock": "Allow again"
 }

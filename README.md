@@ -82,8 +82,7 @@ Finder → **⌘K** → `https://<phone-ip>:8443`.
     Keychain or Keystore.
   - The fingerprint is shown on the phone, so you can compare it in Finder's
     certificate dialog.
-- **Login:** one-time credentials for each session (`vault` / `xxxx-xxxx-xxxx`).
-  The 5th wrong password stops sharing.
+- **Login:** One-time credentials for each session (`vault` / `xxxx-xxxx-xxxx`). A device that tries 10 *different* wrong passwords is blocked; sharing continues for everyone else, and the phone can allow it again. Repeating the same wrong password (e.g. Finder retrying an old saved login) only counts once.
 - **Folders:** `/Notes` (each note is a `.md` file), `/Photos` and `/Files`. Each
   folder can be hidden from the drive.
 - **Read-only** is the default, and Finder mounts the drive read-only. Turning on

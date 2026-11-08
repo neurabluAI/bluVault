@@ -72,7 +72,6 @@ class _NetworkDriveScreenState extends State<NetworkDriveScreen> {
       switch (reason) {
         DriveStopReason.noWifi => l10n.driveStoppedNoWifi,
         DriveStopReason.portUnavailable => l10n.driveStoppedPort,
-        DriveStopReason.tooManyFailedLogins => l10n.driveStoppedFailedLogins,
         DriveStopReason.idle => l10n.driveStoppedIdle,
         DriveStopReason.failed => l10n.driveStoppedFailed,
         null => null,

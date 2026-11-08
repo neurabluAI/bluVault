@@ -346,10 +346,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Laufwerk konnte in diesem Netzwerk nicht gestartet werden.';
 
   @override
-  String get driveStoppedFailedLogins =>
-      'Die Freigabe wurde beendet, weil zu oft ein falsches Passwort eingegeben wurde.';
-
-  @override
   String get driveStoppedIdle =>
       'Die Freigabe wurde nach 10 Minuten ohne Zugriff beendet.';
 
@@ -361,4 +357,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String driveLastSeen(String time) {
     return 'Letzter Zugriff $time';
   }
+
+  @override
+  String get driveBlockedDevices => 'Gesperrte Geräte';
+
+  @override
+  String get driveBlockedGuessing =>
+      'Gesperrt nach zu vielen falschen Passwörtern';
+
+  @override
+  String get driveBlockedByYou => 'Von dir gesperrt';
+
+  @override
+  String get driveUnblock => 'Wieder erlauben';
 }

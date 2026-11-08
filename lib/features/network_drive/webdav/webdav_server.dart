@@ -40,7 +40,8 @@ class AccessLogEntry {
 /// - In read-only mode it announces DAV class 1, so Finder mounts the drive
 ///   read-only; read-write mode announces class 2 with (fake, in-memory)
 ///   locks, which Finder needs before it writes.
-/// - Too many wrong passwords call [onTooManyFailures].
+/// - A device that tries too many *different* wrong passwords is blocked
+///   (see [maxDistinctFailures]); sharing continues for everyone else.
 class WebDavServer {
   /// Creates the server. Call [start] to listen.
   WebDavServer({
@@ -51,8 +52,8 @@ class WebDavServer {
     this.onAccess,
     this.onRequest,
     this.onDebug,
-    this.onTooManyFailures,
-    this.maxFailedLogins = 5,
+    this.onClientBlocked,
+    this.maxDistinctFailures = 10,
   });
 
   /// The vault as a file system.
@@ -78,17 +79,24 @@ class WebDavServer {
   /// relevant headers). Never contains credentials or content.
   final void Function(String line)? onDebug;
 
-  /// Called once when [maxFailedLogins] wrong passwords were sent.
-  final void Function()? onTooManyFailures;
+  /// Called when a device gets blocked for guessing passwords.
+  final void Function(String client)? onClientBlocked;
 
   /// Wrong passwords tolerated per session.
-  final int maxFailedLogins;
+  ///
+  /// Only distinct passwords count: Finder retries a saved (old) password
+  /// many times and in parallel, which must not lock anyone out. Guessing
+  /// needs different passwords, and the session password has ~59 bits.
+  final int maxDistinctFailures;
 
   /// Clients whose requests are refused.
   final Set<String> blockedClients = {};
 
   HttpServer? _server;
-  int _failedLogins = 0;
+
+  /// Per device: hashes of the distinct wrong credentials it sent. Only
+  /// hashes are kept, never the typed passwords.
+  final Map<String, Set<int>> _failures = {};
   final Map<String, String> _locks = {};
   final Random _random = Random.secure();
 
@@ -146,7 +154,7 @@ class WebDavServer {
         await request.drain<void>();
         return;
       }
-      if (!_authorized(request)) {
+      if (!_authorized(request, client)) {
         response.headers.set(
           HttpHeaders.wwwAuthenticateHeader,
           'Basic realm="MobileVault", charset="UTF-8"',
@@ -208,7 +216,7 @@ class WebDavServer {
     return '${request.method} $path -> $status ${details.join(' ')}';
   }
 
-  bool _authorized(HttpRequest request) {
+  bool _authorized(HttpRequest request, String client) {
     final header = request.headers.value(HttpHeaders.authorizationHeader);
     if (header == null || !header.startsWith('Basic ')) return false;
     String decoded;
@@ -219,10 +227,19 @@ class WebDavServer {
     }
     final ok = _constantTimeEquals(decoded, '$username:$password');
     if (!ok) {
-      _failedLogins++;
-      if (_failedLogins == maxFailedLogins) onTooManyFailures?.call();
+      final tried = _failures.putIfAbsent(client, () => <int>{})
+        ..add(decoded.hashCode);
+      if (tried.length >= maxDistinctFailures && blockedClients.add(client)) {
+        onClientBlocked?.call(client);
+      }
     }
     return ok;
+  }
+
+  /// Lets a blocked device connect again and resets its wrong attempts.
+  void unblock(String client) {
+    blockedClients.remove(client);
+    _failures.remove(client);
   }
 
   static bool _constantTimeEquals(String a, String b) {
