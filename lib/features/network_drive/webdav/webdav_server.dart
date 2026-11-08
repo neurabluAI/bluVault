@@ -50,6 +50,7 @@ class WebDavServer {
     this.readOnly = true,
     this.onAccess,
     this.onRequest,
+    this.onDebug,
     this.onTooManyFailures,
     this.maxFailedLogins = 5,
   });
@@ -72,6 +73,10 @@ class WebDavServer {
 
   /// Called for every authenticated request, including listings.
   final void Function()? onRequest;
+
+  /// Called with one diagnostic line per request (method, path, status,
+  /// relevant headers). Never contains credentials or content.
+  final void Function(String line)? onDebug;
 
   /// Called once when [maxFailedLogins] wrong passwords were sent.
   final void Function()? onTooManyFailures;
@@ -100,7 +105,11 @@ class WebDavServer {
     int port,
     SecurityContext tls,
   ) async {
-    final server = await HttpServer.bindSecure(address, port, tls);
+    await serve(await HttpServer.bindSecure(address, port, tls));
+  }
+
+  /// Serves requests from an already bound [server] (used by tests).
+  Future<void> serve(HttpServer server) async {
     server.autoCompress = false;
     server.idleTimeout = const Duration(seconds: 30);
     _server = server;
@@ -164,6 +173,7 @@ class WebDavServer {
       }
     } finally {
       await response.close().catchError((_) {});
+      onDebug?.call(_describe(request, path, status));
       if (_shouldLog(request.method, segments, status)) {
         onAccess?.call(
           AccessLogEntry(
@@ -176,6 +186,26 @@ class WebDavServer {
         );
       }
     }
+  }
+
+  static String _describe(HttpRequest request, String path, int status) {
+    final h = request.headers;
+    final details = [
+      for (final name in const [
+        'depth',
+        'destination',
+        'overwrite',
+        'if',
+        'lock-token',
+        'range',
+        'expect',
+        'transfer-encoding',
+        'content-length',
+        'x-expected-entity-length',
+      ])
+        if (h.value(name) != null) '$name=${h.value(name)}',
+    ];
+    return '${request.method} $path -> $status ${details.join(' ')}';
   }
 
   bool _authorized(HttpRequest request) {
