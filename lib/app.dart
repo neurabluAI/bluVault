@@ -1,0 +1,83 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'features/lock/data/key_repository.dart';
+import 'features/lock/logic/lock_cubit.dart';
+import 'features/lock/ui/lock_gate.dart';
+import 'features/settings/data/settings_repository.dart';
+import 'features/settings/logic/settings_cubit.dart';
+import 'features/vault/ui/vault_home_screen.dart';
+import 'l10n/generated/app_localizations.dart';
+import 'utils/crypto_service.dart';
+import 'utils/secure_store.dart';
+import 'utils/vault_storage.dart';
+
+/// Root widget. Dependencies are passed in so tests can swap them.
+class MobileVaultApp extends StatelessWidget {
+  /// Creates the app.
+  const MobileVaultApp({
+    super.key,
+    required this.store,
+    required this.storage,
+    required this.crypto,
+    this.kdfParams = KdfParams.standard,
+  });
+
+  /// Keychain / Keystore access.
+  final SecureStore store;
+
+  /// Encrypted blob storage.
+  final VaultStorage storage;
+
+  /// Cryptography.
+  final CryptoService crypto;
+
+  /// Argon2id parameters for new vaults.
+  final KdfParams kdfParams;
+
+  @override
+  Widget build(BuildContext context) {
+    final settingsRepository = SettingsRepository(store);
+    return MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider.value(value: storage),
+        RepositoryProvider.value(value: crypto),
+      ],
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (_) => LockCubit(
+              keys: KeyRepository(
+                store: store,
+                crypto: crypto,
+                kdfParams: kdfParams,
+              ),
+              storage: storage,
+              settings: settingsRepository,
+            )..init(),
+          ),
+          BlocProvider(
+            create: (_) => SettingsCubit(settingsRepository)..load(),
+          ),
+        ],
+        child: MaterialApp(
+          onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: ThemeData(
+            colorSchemeSeed: const Color(0xFF3949AB),
+            brightness: Brightness.light,
+          ),
+          darkTheme: ThemeData(
+            colorSchemeSeed: const Color(0xFF3949AB),
+            brightness: Brightness.dark,
+          ),
+          home: const VaultHomeScreen(),
+          // The navigator (`child`) only exists while the vault is unlocked.
+          builder: (context, child) => LockGate(child: child!),
+        ),
+      ),
+    );
+  }
+}
