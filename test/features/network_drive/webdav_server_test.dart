@@ -379,4 +379,51 @@ void main() {
       expect(log.first.client, '127.0.0.1');
     });
   });
+
+  group('Finder-style streaming uploads', () {
+    test('a stalled chunked upload does not block other requests', () async {
+      // Finder streams a file only as fast as it copies it, and sends other
+      // requests (helper files, locks) in between. This used to deadlock.
+      final slow = await client.openUrl(
+        'PUT',
+        Uri.parse('https://127.0.0.1:${server.port}/Photos/big.jpg'),
+      );
+      slow.headers
+        ..set(
+          HttpHeaders.authorizationHeader,
+          'Basic ${base64Encode(utf8.encode('vault:k7m2-p9qx-4tdw'))}',
+        )
+        ..chunkedTransferEncoding = true;
+      slow.add(List.filled(1000, 1));
+      await slow.flush();
+
+      final other = await send(
+        'PUT',
+        '/Photos/._big.jpg',
+        body: [1, 2, 3],
+      ).timeout(const Duration(seconds: 5));
+      expect(other.status, 201);
+      final small = await send(
+        'PUT',
+        '/Files/small.txt',
+        body: [4],
+      ).timeout(const Duration(seconds: 5));
+      expect(small.status, 201);
+
+      slow.add(List.filled(500000, 2));
+      final response = await slow.close();
+      await response.drain<void>();
+      expect(response.statusCode, 201);
+      final photo = vault.state.photos.single;
+      expect(photo.size, 501000);
+    });
+
+    test('create-empty then streamed content leaves one file', () async {
+      expect((await send('PUT', '/Photos/a.jpg', body: [])).status, 201);
+      expect((await send('PUT', '/Photos/a.jpg', body: [9, 9, 9])).status, 204);
+      final photo = vault.state.photos.single;
+      expect(photo.name, 'a.jpg');
+      expect(await vault.repository.readContent(photo), [9, 9, 9]);
+    });
+  });
 }

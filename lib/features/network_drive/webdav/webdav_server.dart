@@ -89,7 +89,6 @@ class WebDavServer {
 
   HttpServer? _server;
   int _failedLogins = 0;
-  Future<void> _writeQueue = Future.value();
   final Map<String, String> _locks = {};
   final Random _random = Random.secure();
 
@@ -137,6 +136,7 @@ class WebDavServer {
         .toList();
     final path = '/${segments.join('/')}';
     var status = HttpStatus.internalServerError;
+    onDebug?.call('> ${_describe(request, path, 0)}');
     response.headers
       ..set(HttpHeaders.cacheControlHeader, 'no-store')
       ..set('X-Content-Type-Options', 'nosniff');
@@ -252,9 +252,10 @@ class WebDavServer {
       'PROPFIND' => _propfind(request, segments),
       'GET' => _get(request, segments, withBody: true),
       'HEAD' => _get(request, segments, withBody: false),
-      'PUT' => _serialized(() => _put(request, segments)),
-      'DELETE' => _serialized(() => _delete(request, segments)),
-      'MOVE' => _serialized(() => _move(request, segments)),
+      // The drive orders changes itself; uploads stream in parallel.
+      'PUT' => _put(request, segments),
+      'DELETE' => _delete(request, segments),
+      'MOVE' => _move(request, segments),
       'LOCK' => _lock(request, segments),
       'UNLOCK' => _unlock(request),
       'PROPPATCH' => _proppatch(request, segments),
@@ -262,13 +263,6 @@ class WebDavServer {
       'MKCOL' || 'COPY' => _drainAndStatus(request, HttpStatus.forbidden),
       _ => _drainAndStatus(request, HttpStatus.methodNotAllowed),
     };
-  }
-
-  /// Runs changes one at a time, so two uploads can't race.
-  Future<int> _serialized(Future<int> Function() action) {
-    final result = _writeQueue.then((_) => action());
-    _writeQueue = result.then((_) {}, onError: (_) {});
-    return result;
   }
 
   Future<int> _drainAndStatus(HttpRequest request, int status) async {

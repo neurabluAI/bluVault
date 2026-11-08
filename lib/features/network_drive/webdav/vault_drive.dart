@@ -121,6 +121,18 @@ class VaultDrive {
 
   static const int _maxJunkBytes = 10 * 1024 * 1024;
   final Map<String, Uint8List> _junk = {};
+  Future<void> _changes = Future.value();
+
+  /// Runs short changes (save, delete, rename) one at a time.
+  ///
+  /// Upload bodies are never received inside this queue: clients like
+  /// Finder stream a file only as fast as they copy it, while sending other
+  /// requests in between, so waiting for a body here would block everything.
+  Future<T> _serialized<T>(Future<T> Function() change) {
+    final result = _changes.then((_) => change());
+    _changes = result.then((_) {}, onError: (_) {});
+    return result;
+  }
 
   /// Folders currently shared.
   List<DriveFolder> get sharedFolders =>
@@ -229,31 +241,48 @@ class VaultDrive {
     if (folder == null || excluded.contains(folder)) {
       throw const DriveException(409, 'unknown folder');
     }
-    final existing = resolve(target);
 
     if (folder == DriveFolder.notes) {
+      // Receive the whole body first, then save in the change queue.
       final text = await utf8.decoder.bind(body).join();
-      final title = _stripMarkdownExtension(name);
-      if (existing case ItemEntry(item: final Note note)) {
-        await vault.saveNote(existing: note, title: note.title, body: text);
-        return false;
-      }
-      await vault.saveNote(title: title, body: text);
-      return true;
+      return _serialized(() async {
+        if (resolve(target) case ItemEntry(item: final Note note)) {
+          await vault.saveNote(existing: note, title: note.title, body: text);
+          return false;
+        }
+        await vault.saveNote(title: _stripMarkdownExtension(name), body: text);
+        return true;
+      });
     }
 
-    await vault.importStream(
+    // Encrypt the upload as a new item while it streams in (outside the
+    // queue), then replace whatever had this name before.
+    final before = resolve(target);
+    final created = await vault.importStream(
       name: name,
       content: body,
       kind: folder == DriveFolder.photos ? FileKind.photo : FileKind.document,
     );
-    // Replace: the new copy is complete, now remove the old one.
-    if (existing is ItemEntry) await vault.delete(existing.item.id);
-    return existing == null;
+    return _serialized(() async {
+      final stale = <String>{
+        if (before is ItemEntry) before.item.id,
+        for (final e in entriesOf(folder))
+          if (e.item.id != created.id &&
+              e.item is FileItem &&
+              (e.item as FileItem).name.toLowerCase() == name.toLowerCase())
+            e.item.id,
+      };
+      for (final id in stale) {
+        await vault.delete(id);
+      }
+      return before == null;
+    });
   }
 
   /// Deletes [entry].
-  Future<void> delete(DriveEntry entry) async {
+  Future<void> delete(DriveEntry entry) => _serialized(() => _delete(entry));
+
+  Future<void> _delete(DriveEntry entry) async {
     switch (entry) {
       case ItemEntry(:final item):
         await vault.delete(item.id);
@@ -267,6 +296,12 @@ class VaultDrive {
   /// Renames or moves [entry] to [destination]. Returns `true` if the
   /// destination didn't exist before.
   Future<bool> move(
+    DriveEntry entry,
+    List<String> destination, {
+    required bool overwrite,
+  }) => _serialized(() => _move(entry, destination, overwrite: overwrite));
+
+  Future<bool> _move(
     DriveEntry entry,
     List<String> destination, {
     required bool overwrite,
@@ -294,7 +329,7 @@ class VaultDrive {
     }
     if (existing != null) {
       if (!overwrite) throw const DriveException(412, 'exists');
-      await delete(existing);
+      await _delete(existing);
     }
     switch (entry.item) {
       case final Note note:
