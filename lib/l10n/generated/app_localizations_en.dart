@@ -252,4 +252,108 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pickerFailed => 'The picker couldn\'t be opened.';
+
+  @override
+  String get driveTitle => 'Network drive';
+
+  @override
+  String get driveOpen => 'Network drive';
+
+  @override
+  String get driveIntroTitle => 'Open your vault from a computer';
+
+  @override
+  String get driveIntroBody =>
+      'While the phone and your Mac or PC are on the same Wi-Fi, the computer can open the vault like a network drive. Nothing is installed on the computer.';
+
+  @override
+  String get driveWarningTitle => 'What leaves the phone';
+
+  @override
+  String get driveWarningBody =>
+      'Files you open or copy on the computer become normal files there. The computer can keep previews, recent-file lists and copies. Only share with computers you trust.';
+
+  @override
+  String get driveContinue => 'Continue';
+
+  @override
+  String get driveStart => 'Start sharing';
+
+  @override
+  String get driveStarting =>
+      'Preparing the drive… The first time takes a few seconds.';
+
+  @override
+  String get driveStop => 'Stop sharing';
+
+  @override
+  String get driveConnectHint =>
+      'On your Mac, open Finder, press ⌘K and enter:';
+
+  @override
+  String get driveOtherSystems =>
+      'Windows: “Map network drive” with the same address. Linux: use davs:// instead of https://.';
+
+  @override
+  String get driveUsername => 'User name';
+
+  @override
+  String get drivePassword => 'Password';
+
+  @override
+  String get driveFingerprint => 'Certificate fingerprint (SHA-256)';
+
+  @override
+  String get driveCertificateHint =>
+      'Finder warns that the certificate isn\'t trusted. Choose “Show Certificate”, check that the SHA-256 fingerprint matches the one above, then choose “Continue”.';
+
+  @override
+  String get driveAllowChanges => 'Allow changes from the computer';
+
+  @override
+  String get driveAllowChangesHint =>
+      'When off, the computer can only open and copy files. Reconnect in Finder after changing this.';
+
+  @override
+  String get driveSharedFolders => 'Shared folders';
+
+  @override
+  String get driveDevices => 'Connected devices';
+
+  @override
+  String get driveNoDevices => 'No device has connected yet.';
+
+  @override
+  String get driveBlock => 'Block';
+
+  @override
+  String get driveActivity => 'Activity';
+
+  @override
+  String get driveKeepOpen =>
+      'Keep this screen open. Sharing stops when you leave the app, lock the phone, or after 10 minutes without access.';
+
+  @override
+  String get driveStoppedNoWifi =>
+      'Connect the phone to a Wi-Fi network first.';
+
+  @override
+  String get driveStoppedPort =>
+      'The drive couldn\'t be started on this network.';
+
+  @override
+  String get driveStoppedFailedLogins =>
+      'Sharing stopped because a wrong password was entered too often.';
+
+  @override
+  String get driveStoppedIdle =>
+      'Sharing stopped after 10 minutes without access.';
+
+  @override
+  String get driveStoppedFailed => 'Sharing couldn\'t be started.';
+
+  @override
+  String driveLastSeen(String time) {
+    return 'Last access $time';
+  }
 }

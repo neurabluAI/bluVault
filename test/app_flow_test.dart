@@ -63,7 +63,11 @@ void main() {
 
     await enterPin(tester, '482915');
     expect(find.text('Enter your PIN again'), findsOneWidget);
-    await enterPin(tester, '482915', until: find.text('No notes yet. Tap + to add one.'));
+    await enterPin(
+      tester,
+      '482915',
+      until: find.text('No notes yet. Tap + to add one.'),
+    );
     await settleReal(tester);
     expect(find.byType(VaultHomeScreen), findsOneWidget);
     expect(find.text('No notes yet. Tap + to add one.'), findsOneWidget);
@@ -130,7 +134,11 @@ void main() {
     );
     await settleReal(tester, until: find.byType(SetupPinScreen));
     await enterPin(tester, '482915');
-    await enterPin(tester, '482915', until: find.text('No notes yet. Tap + to add one.'));
+    await enterPin(
+      tester,
+      '482915',
+      until: find.text('No notes yet. Tap + to add one.'),
+    );
 
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();

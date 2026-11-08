@@ -72,14 +72,57 @@ See [CONCEPT.md](CONCEPT.md) for the full concept.
 - **Video and audio** are stored and listed but can't be played in the app yet.
 - **iOS permission texts** are English only.
 
+## Status: M5 – Network drive ✅
+
+Open the vault from a computer on the same Wi-Fi, with nothing installed there:
+Finder → **⌘K** → `https://<phone-ip>:8443`.
+
+- **Server:** the phone runs a WebDAV server over TLS.
+  - It uses a self-signed RSA certificate, created once per device and stored in the
+    Keychain or Keystore.
+  - The fingerprint is shown on the phone, so you can compare it in Finder's
+    certificate dialog.
+- **Login:** one-time credentials for each session (`vault` / `xxxx-xxxx-xxxx`).
+  The 5th wrong password stops sharing.
+- **Folders:** `/Notes` (each note is a `.md` file), `/Photos` and `/Files`. Each
+  folder can be hidden from the drive.
+- **Read-only** is the default, and Finder mounts the drive read-only. Turning on
+  "Allow changes" lets the computer:
+  - add files, which are encrypted on arrival;
+  - edit notes;
+  - rename, move between Photos and Files, and delete.
+- **Decrypted data** is streamed from memory, including byte ranges for large files.
+  Nothing decrypted is ever written to the phone's disk.
+- **Finder's helper files** (`.DS_Store`, `._*`) are kept in memory only. A
+  `.metadata_never_index` marker stops Spotlight from indexing the drive.
+- **The server only listens on Wi-Fi**, never on mobile data or VPN interfaces.
+- **When sharing stops:** when you leave the screen, leave the app or lock the vault,
+  and after 10 minutes without access.
+- **While sharing:**
+  - the screen stays on;
+  - you can see connected devices (and block them) and recent activity;
+  - requests from the computer count as activity, so the vault doesn't auto-lock.
+
+### M5 deviations from the concept
+- **Android background sharing:** there's no foreground service, so on Android the
+  sharing screen must stay open, just like on iOS. That keeps the rule "leaving the
+  app locks the vault" without exceptions.
+- **Bonjour:** the drive isn't announced over Bonjour, so you connect with ⌘K.
+- **Activity log:** kept for the current session only, not saved.
+- **No subfolders:** creating folders is refused, and copying folders from Finder
+  fails.
+- **Switching read-only / read-write** takes effect after reconnecting in Finder.
+- **Certificate warning:** the certificate is issued for `mobilevault.local` rather
+  than the phone's changing IP, so Finder warns on connect until you trust it.
+
 ## Develop
 
 ```bash
 flutter pub get
-flutter test        # 79 tests: crypto, storage, lock, notes, files, auto-lock, app flows
+flutter test        # 117 tests: crypto, storage, lock, notes, files, auto-lock, WebDAV, app flows
 flutter analyze
 flutter run
 ```
 
-Code layout follows the concept: `lib/features/{lock,vault,settings}/{data,logic,ui}`
+Code layout follows the concept: `lib/features/{lock,vault,settings,network_drive}/{data,logic,ui}`
 and `lib/utils` (crypto, secure store, vault storage, privacy guard).

@@ -10,6 +10,7 @@ class SettingsRepository {
 
   static const String _kAutoLockMinutes = 'settings.autoLockMinutes';
   static const String _kWipeOnFailures = 'settings.wipeOnFailures';
+  static const String _kDriveWarningSeen = 'settings.driveWarningSeen';
 
   /// Inactivity timeouts the user can choose from, in minutes.
   static const List<int> autoLockChoices = [1, 5, 15];
@@ -38,4 +39,12 @@ class SettingsRepository {
   /// Turns deleting the vault after too many wrong PINs on or off.
   Future<void> setWipeOnFailures({required bool enabled}) =>
       _store.write(_kWipeOnFailures, '$enabled');
+
+  /// Whether the network drive privacy explanation was shown already.
+  Future<bool> driveWarningSeen() async =>
+      await _store.read(_kDriveWarningSeen) == 'true';
+
+  /// Remembers that the network drive privacy explanation was shown.
+  Future<void> setDriveWarningSeen() =>
+      _store.write(_kDriveWarningSeen, 'true');
 }

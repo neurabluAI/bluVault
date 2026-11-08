@@ -9,6 +9,8 @@
 	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>Take photos that go straight into your encrypted vault, not into your photo library.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Lets your computer open the vault as a network drive over your Wi-Fi.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Choose photos to copy into your encrypted vault.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>

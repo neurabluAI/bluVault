@@ -47,6 +47,8 @@ class MobileVaultApp extends StatelessWidget {
       providers: [
         RepositoryProvider.value(value: storage),
         RepositoryProvider.value(value: crypto),
+        RepositoryProvider<SecureStore>.value(value: store),
+        RepositoryProvider.value(value: settingsRepository),
         RepositoryProvider<PickerService>(
           create: (_) => picker ?? PlatformPickerService(),
         ),

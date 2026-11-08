@@ -120,5 +120,42 @@
         "type": "int"
       }
     }
+  },
+  "driveTitle": "Network drive",
+  "driveOpen": "Network drive",
+  "driveIntroTitle": "Open your vault from a computer",
+  "driveIntroBody": "While the phone and your Mac or PC are on the same Wi-Fi, the computer can open the vault like a network drive. Nothing is installed on the computer.",
+  "driveWarningTitle": "What leaves the phone",
+  "driveWarningBody": "Files you open or copy on the computer become normal files there. The computer can keep previews, recent-file lists and copies. Only share with computers you trust.",
+  "driveContinue": "Continue",
+  "driveStart": "Start sharing",
+  "driveStarting": "Preparing the drive… The first time takes a few seconds.",
+  "driveStop": "Stop sharing",
+  "driveConnectHint": "On your Mac, open Finder, press ⌘K and enter:",
+  "driveOtherSystems": "Windows: “Map network drive” with the same address. Linux: use davs:// instead of https://.",
+  "driveUsername": "User name",
+  "drivePassword": "Password",
+  "driveFingerprint": "Certificate fingerprint (SHA-256)",
+  "driveCertificateHint": "Finder warns that the certificate isn't trusted. Choose “Show Certificate”, check that the SHA-256 fingerprint matches the one above, then choose “Continue”.",
+  "driveAllowChanges": "Allow changes from the computer",
+  "driveAllowChangesHint": "When off, the computer can only open and copy files. Reconnect in Finder after changing this.",
+  "driveSharedFolders": "Shared folders",
+  "driveDevices": "Connected devices",
+  "driveNoDevices": "No device has connected yet.",
+  "driveBlock": "Block",
+  "driveActivity": "Activity",
+  "driveKeepOpen": "Keep this screen open. Sharing stops when you leave the app, lock the phone, or after 10 minutes without access.",
+  "driveStoppedNoWifi": "Connect the phone to a Wi-Fi network first.",
+  "driveStoppedPort": "The drive couldn't be started on this network.",
+  "driveStoppedFailedLogins": "Sharing stopped because a wrong password was entered too often.",
+  "driveStoppedIdle": "Sharing stopped after 10 minutes without access.",
+  "driveStoppedFailed": "Sharing couldn't be started.",
+  "driveLastSeen": "Last access {time}",
+  "@driveLastSeen": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -257,4 +257,108 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pickerFailed => 'Die Auswahl konnte nicht geöffnet werden.';
+
+  @override
+  String get driveTitle => 'Netzlaufwerk';
+
+  @override
+  String get driveOpen => 'Netzlaufwerk';
+
+  @override
+  String get driveIntroTitle => 'Tresor vom Computer aus öffnen';
+
+  @override
+  String get driveIntroBody =>
+      'Solange das Handy und dein Mac oder PC im selben WLAN sind, kann der Computer den Tresor wie ein Netzlaufwerk öffnen. Auf dem Computer wird nichts installiert.';
+
+  @override
+  String get driveWarningTitle => 'Was das Handy verlässt';
+
+  @override
+  String get driveWarningBody =>
+      'Dateien, die du auf dem Computer öffnest oder kopierst, sind dort normale Dateien. Der Computer kann Vorschauen, Listen zuletzt benutzter Dateien und Kopien behalten. Gib den Tresor nur für Computer frei, denen du vertraust.';
+
+  @override
+  String get driveContinue => 'Weiter';
+
+  @override
+  String get driveStart => 'Freigabe starten';
+
+  @override
+  String get driveStarting =>
+      'Das Laufwerk wird vorbereitet… Beim ersten Mal dauert das ein paar Sekunden.';
+
+  @override
+  String get driveStop => 'Freigabe beenden';
+
+  @override
+  String get driveConnectHint =>
+      'Öffne auf deinem Mac den Finder, drücke ⌘K und gib ein:';
+
+  @override
+  String get driveOtherSystems =>
+      'Windows: „Netzlaufwerk verbinden“ mit derselben Adresse. Linux: davs:// statt https:// verwenden.';
+
+  @override
+  String get driveUsername => 'Benutzername';
+
+  @override
+  String get drivePassword => 'Passwort';
+
+  @override
+  String get driveFingerprint => 'Zertifikat-Fingerabdruck (SHA-256)';
+
+  @override
+  String get driveCertificateHint =>
+      'Der Finder warnt, dass dem Zertifikat nicht vertraut wird. Wähle „Zertifikat einblenden“, prüfe, ob der SHA-256-Fingerabdruck mit dem oben übereinstimmt, und wähle dann „Fortfahren“.';
+
+  @override
+  String get driveAllowChanges => 'Änderungen vom Computer erlauben';
+
+  @override
+  String get driveAllowChangesHint =>
+      'Wenn aus, kann der Computer Dateien nur öffnen und kopieren. Verbinde dich danach im Finder neu.';
+
+  @override
+  String get driveSharedFolders => 'Freigegebene Ordner';
+
+  @override
+  String get driveDevices => 'Verbundene Geräte';
+
+  @override
+  String get driveNoDevices => 'Noch kein Gerät verbunden.';
+
+  @override
+  String get driveBlock => 'Sperren';
+
+  @override
+  String get driveActivity => 'Aktivität';
+
+  @override
+  String get driveKeepOpen =>
+      'Lass diesen Bildschirm geöffnet. Die Freigabe endet, wenn du die App verlässt, das Handy sperrst oder 10 Minuten lang niemand zugreift.';
+
+  @override
+  String get driveStoppedNoWifi => 'Verbinde das Handy zuerst mit einem WLAN.';
+
+  @override
+  String get driveStoppedPort =>
+      'Das Laufwerk konnte in diesem Netzwerk nicht gestartet werden.';
+
+  @override
+  String get driveStoppedFailedLogins =>
+      'Die Freigabe wurde beendet, weil zu oft ein falsches Passwort eingegeben wurde.';
+
+  @override
+  String get driveStoppedIdle =>
+      'Die Freigabe wurde nach 10 Minuten ohne Zugriff beendet.';
+
+  @override
+  String get driveStoppedFailed =>
+      'Die Freigabe konnte nicht gestartet werden.';
+
+  @override
+  String driveLastSeen(String time) {
+    return 'Letzter Zugriff $time';
+  }
 }

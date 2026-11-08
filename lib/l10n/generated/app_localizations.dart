@@ -469,6 +469,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The picker couldn\'t be opened.'**
   String get pickerFailed;
+
+  /// No description provided for @driveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Network drive'**
+  String get driveTitle;
+
+  /// No description provided for @driveOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Network drive'**
+  String get driveOpen;
+
+  /// No description provided for @driveIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open your vault from a computer'**
+  String get driveIntroTitle;
+
+  /// No description provided for @driveIntroBody.
+  ///
+  /// In en, this message translates to:
+  /// **'While the phone and your Mac or PC are on the same Wi-Fi, the computer can open the vault like a network drive. Nothing is installed on the computer.'**
+  String get driveIntroBody;
+
+  /// No description provided for @driveWarningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What leaves the phone'**
+  String get driveWarningTitle;
+
+  /// No description provided for @driveWarningBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Files you open or copy on the computer become normal files there. The computer can keep previews, recent-file lists and copies. Only share with computers you trust.'**
+  String get driveWarningBody;
+
+  /// No description provided for @driveContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get driveContinue;
+
+  /// No description provided for @driveStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start sharing'**
+  String get driveStart;
+
+  /// No description provided for @driveStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the drive… The first time takes a few seconds.'**
+  String get driveStarting;
+
+  /// No description provided for @driveStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sharing'**
+  String get driveStop;
+
+  /// No description provided for @driveConnectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On your Mac, open Finder, press ⌘K and enter:'**
+  String get driveConnectHint;
+
+  /// No description provided for @driveOtherSystems.
+  ///
+  /// In en, this message translates to:
+  /// **'Windows: “Map network drive” with the same address. Linux: use davs:// instead of https://.'**
+  String get driveOtherSystems;
+
+  /// No description provided for @driveUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'User name'**
+  String get driveUsername;
+
+  /// No description provided for @drivePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get drivePassword;
+
+  /// No description provided for @driveFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate fingerprint (SHA-256)'**
+  String get driveFingerprint;
+
+  /// No description provided for @driveCertificateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Finder warns that the certificate isn\'t trusted. Choose “Show Certificate”, check that the SHA-256 fingerprint matches the one above, then choose “Continue”.'**
+  String get driveCertificateHint;
+
+  /// No description provided for @driveAllowChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow changes from the computer'**
+  String get driveAllowChanges;
+
+  /// No description provided for @driveAllowChangesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When off, the computer can only open and copy files. Reconnect in Finder after changing this.'**
+  String get driveAllowChangesHint;
+
+  /// No description provided for @driveSharedFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared folders'**
+  String get driveSharedFolders;
+
+  /// No description provided for @driveDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected devices'**
+  String get driveDevices;
+
+  /// No description provided for @driveNoDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'No device has connected yet.'**
+  String get driveNoDevices;
+
+  /// No description provided for @driveBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get driveBlock;
+
+  /// No description provided for @driveActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get driveActivity;
+
+  /// No description provided for @driveKeepOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this screen open. Sharing stops when you leave the app, lock the phone, or after 10 minutes without access.'**
+  String get driveKeepOpen;
+
+  /// No description provided for @driveStoppedNoWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect the phone to a Wi-Fi network first.'**
+  String get driveStoppedNoWifi;
+
+  /// No description provided for @driveStoppedPort.
+  ///
+  /// In en, this message translates to:
+  /// **'The drive couldn\'t be started on this network.'**
+  String get driveStoppedPort;
+
+  /// No description provided for @driveStoppedFailedLogins.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing stopped because a wrong password was entered too often.'**
+  String get driveStoppedFailedLogins;
+
+  /// No description provided for @driveStoppedIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing stopped after 10 minutes without access.'**
+  String get driveStoppedIdle;
+
+  /// No description provided for @driveStoppedFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing couldn\'t be started.'**
+  String get driveStoppedFailed;
+
+  /// No description provided for @driveLastSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Last access {time}'**
+  String driveLastSeen(String time);
 }
 
 class _AppLocalizationsDelegate

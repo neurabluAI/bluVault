@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
 import '../../lock/logic/lock_cubit.dart';
+import '../../network_drive/ui/network_drive_screen.dart';
 import '../../settings/ui/settings_screen.dart';
 import '../logic/vault_cubit.dart';
 import 'widgets/add_item_sheet.dart';
@@ -31,6 +32,15 @@ class VaultHomeScreen extends StatelessWidget {
           appBar: AppBar(
             title: Text(l10n.notesTitle),
             actions: [
+              IconButton(
+                tooltip: l10n.driveOpen,
+                icon: const Icon(Icons.lan_outlined),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const NetworkDriveScreen(),
+                  ),
+                ),
+              ),
               IconButton(
                 tooltip: l10n.lockNow,
                 icon: const Icon(Icons.lock_outline),

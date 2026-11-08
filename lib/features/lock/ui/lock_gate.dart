@@ -3,6 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../utils/crypto_service.dart';
 import '../../../utils/vault_storage.dart';
+import '../../../utils/secure_store.dart';
+import '../../network_drive/data/tls_identity.dart';
+import '../../network_drive/logic/network_drive_cubit.dart';
 import '../../settings/logic/settings_cubit.dart';
 import '../../vault/data/vault_repository.dart';
 import '../../vault/logic/vault_cubit.dart';
@@ -50,16 +53,27 @@ class LockGate extends StatelessWidget {
               pageKey: 'locked',
               child: UnlockScreen(),
             ),
-            LockUnlocked(:final session) => BlocProvider(
-              // A new session gets a fresh cubit with a fresh repository.
+            LockUnlocked(:final session) => MultiBlocProvider(
+              // A new session gets fresh cubits with a fresh repository.
+              // Locking disposes them, which also stops the network drive.
               key: ObjectKey(session),
-              create: (context) => VaultCubit(
-                VaultRepository(
-                  session: session,
-                  storage: context.read<VaultStorage>(),
-                  crypto: context.read<CryptoService>(),
+              providers: [
+                BlocProvider(
+                  create: (context) => VaultCubit(
+                    VaultRepository(
+                      session: session,
+                      storage: context.read<VaultStorage>(),
+                      crypto: context.read<CryptoService>(),
+                    ),
+                  )..load(),
                 ),
-              )..load(),
+                BlocProvider(
+                  create: (context) => NetworkDriveCubit(
+                    vault: context.read<VaultCubit>(),
+                    identities: TlsIdentityStore(context.read<SecureStore>()),
+                  ),
+                ),
+              ],
               child: BlocBuilder<SettingsCubit, SettingsState>(
                 builder: (context, settings) => AutoLockScope(
                   timeout: settings.autoLockTimeout,
