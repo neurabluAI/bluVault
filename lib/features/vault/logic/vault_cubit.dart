@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 import 'dart:io';
 import 'dart:typed_data';
@@ -188,7 +189,27 @@ class VaultCubit extends Cubit<VaultState> {
       kind: kind,
     );
     _upsert(item);
+    unawaited(_addThumbnail(item));
     return item;
+  }
+
+  /// Creates the preview of an uploaded photo afterwards, so the upload
+  /// itself isn't slowed down. Failures only mean "no thumbnail".
+  Future<void> _addThumbnail(FileItem item) async {
+    if (!item.isImage || item.size == 0 || item.size > maxThumbnailSource) {
+      return;
+    }
+    try {
+      final thumbnail = await _thumbnails.create(
+        await repository.readContent(item),
+      );
+      if (thumbnail == null || isClosed) return;
+      // The item may have been replaced or deleted meanwhile.
+      if (!state.items.any((i) => i.id == item.id)) return;
+      _upsert(await repository.updateFile(item, thumbnail: thumbnail));
+    } on Object catch (e) {
+      developer.log('Thumbnail failed', name: 'vault', error: e);
+    }
   }
 
   /// Renames a file or moves it between photos and documents.

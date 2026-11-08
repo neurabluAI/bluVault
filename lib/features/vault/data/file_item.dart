@@ -83,19 +83,23 @@ class FileItem extends VaultItem {
       const {'application/json', 'application/xml'}.contains(mimeType);
 
   /// Returns a copy with the given fields replaced.
-  FileItem copyWith({String? name, FileKind? kind, DateTime? updatedAt}) =>
-      FileItem(
-        id: id,
-        name: name ?? this.name,
-        mimeType: mimeType,
-        size: size,
-        kind: kind ?? this.kind,
-        chunkSize: chunkSize,
-        chunkCount: chunkCount,
-        createdAt: createdAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-        thumbnail: thumbnail,
-      );
+  FileItem copyWith({
+    String? name,
+    FileKind? kind,
+    DateTime? updatedAt,
+    Uint8List? thumbnail,
+  }) => FileItem(
+    id: id,
+    name: name ?? this.name,
+    mimeType: mimeType,
+    size: size,
+    kind: kind ?? this.kind,
+    chunkSize: chunkSize,
+    chunkCount: chunkCount,
+    createdAt: createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    thumbnail: thumbnail ?? this.thumbnail,
+  );
 
   @override
   Map<String, dynamic> toJson() => {

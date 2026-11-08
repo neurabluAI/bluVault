@@ -127,6 +127,21 @@ void main() {
     expect(cubit.state.items, isEmpty);
   });
 
+  test('photos uploaded via the drive get a thumbnail afterwards', () async {
+    final item = await cubit.importStream(
+      name: 'up.jpg',
+      content: Stream.value([1, 2, 3]),
+    );
+    expect(item.thumbnail, isNull);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(cubit.state.photos.single.thumbnail, [9, 9]);
+    expect(await cubit.repository.readContent(cubit.state.photos.single), [
+      1,
+      2,
+      3,
+    ]);
+  });
+
   test('a save finishing after close does not throw', () async {
     final pending = cubit.saveNote(title: 'late', body: '');
     await cubit.close();

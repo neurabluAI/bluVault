@@ -201,6 +201,7 @@ class VaultRepository {
     FileItem item, {
     String? name,
     FileKind? kind,
+    Uint8List? thumbnail,
   }) async {
     final bytes = await _storage.readItem(item.id);
     if (bytes == null) throw const CorruptContentException('item missing');
@@ -209,6 +210,7 @@ class VaultRepository {
       final updated = (meta.item as FileItem).copyWith(
         name: name,
         kind: kind,
+        thumbnail: thumbnail,
         updatedAt: _clock().toUtc(),
       );
       await _writeMeta(updated, meta.itemKey);

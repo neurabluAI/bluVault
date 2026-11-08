@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'dart:io';
 
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../vault/logic/vault_cubit.dart';
@@ -195,6 +196,8 @@ class NetworkDriveCubit extends Cubit<NetworkDriveState> {
         readOnly: readOnly,
         onAccess: _onAccess,
         onRequest: _onRequest,
+        // Request lines (no credentials or content) in debug builds only.
+        onDebug: kDebugMode ? (line) => debugPrint('[webdav] $line') : null,
         onTooManyFailures: () =>
             unawaited(stop(reason: DriveStopReason.tooManyFailedLogins)),
       );
