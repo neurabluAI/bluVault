@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../logic/vault_cubit.dart';
-import '../file_viewer_screen.dart';
+import '../photo_viewer_screen.dart';
 import 'empty_hint.dart';
 import 'file_icon.dart';
 
@@ -37,7 +37,7 @@ class PhotoGrid extends StatelessWidget {
             key: ValueKey(photo.id),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) => FileViewerScreen(itemId: photo.id),
+                builder: (_) => PhotoViewerScreen(initialId: photo.id),
               ),
             ),
             child: thumbnail == null
