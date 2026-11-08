@@ -158,7 +158,7 @@ class WebDavServer {
       if (!_authorized(request, client)) {
         response.headers.set(
           HttpHeaders.wwwAuthenticateHeader,
-          'Basic realm="MobileVault", charset="UTF-8"',
+          'Basic realm="bluVault", charset="UTF-8"',
         );
         status = await _status(response, HttpStatus.unauthorized);
         await request.drain<void>();
@@ -365,7 +365,7 @@ class WebDavServer {
       FolderEntry(:final folder) => (folder.createdAt, folder.updatedAt, null),
       _ => (_epoch, _epoch, null),
     };
-    final name = entry is RootEntry ? 'MobileVault' : drive.nameOf(entry);
+    final name = entry is RootEntry ? 'bluVault' : drive.nameOf(entry);
     out
       ..write('<D:response><D:href>${_xml(href)}</D:href>')
       ..write('<D:propstat><D:prop>')

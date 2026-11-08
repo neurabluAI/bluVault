@@ -1,6 +1,6 @@
 {
   "@@locale": "de",
-  "appTitle": "MobileVault",
+  "appTitle": "bluVault",
   "setupTitle": "Wähle eine 6-stellige PIN",
   "setupConfirmTitle": "Gib deine PIN noch einmal ein",
   "setupMismatch": "Die PINs stimmen nicht überein. Versuch es noch einmal.",

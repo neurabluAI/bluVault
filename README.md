@@ -1,4 +1,4 @@
-# MobileVault
+# bluVault
 
 A Flutter app (iOS + Android) whose data is only visible inside the app.
 See [CONCEPT.md](CONCEPT.md) for the full concept.

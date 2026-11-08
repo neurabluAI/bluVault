@@ -10,7 +10,7 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
-  String get appTitle => 'MobileVault';
+  String get appTitle => 'bluVault';
 
   @override
   String get setupTitle => 'Wähle eine 6-stellige PIN';

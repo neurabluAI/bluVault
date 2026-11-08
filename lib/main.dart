@@ -11,7 +11,7 @@ Future<void> main() async {
   final storage = await VaultStorage.open();
   await PrivacyGuard.excludeFromBackup(storage.root);
   runApp(
-    MobileVaultApp(
+    BluVaultApp(
       store: const KeychainSecureStore(),
       storage: storage,
       crypto: CryptoService(),

@@ -44,7 +44,7 @@ void main() {
 
     final storage = (await tester.runAsync(tempStorage))!;
     await tester.pumpWidget(
-      MobileVaultApp(
+      BluVaultApp(
         store: InMemorySecureStore(),
         storage: storage,
         crypto: CryptoService(),
@@ -124,7 +124,7 @@ void main() {
       ),
     ]);
     await tester.pumpWidget(
-      MobileVaultApp(
+      BluVaultApp(
         store: InMemorySecureStore(),
         storage: storage,
         crypto: CryptoService(),

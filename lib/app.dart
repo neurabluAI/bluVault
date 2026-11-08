@@ -14,9 +14,9 @@ import 'utils/secure_store.dart';
 import 'utils/vault_storage.dart';
 
 /// Root widget. Dependencies are passed in so tests can swap them.
-class MobileVaultApp extends StatelessWidget {
+class BluVaultApp extends StatelessWidget {
   /// Creates the app.
-  const MobileVaultApp({
+  const BluVaultApp({
     super.key,
     required this.store,
     required this.storage,

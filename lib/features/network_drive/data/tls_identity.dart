@@ -81,16 +81,16 @@ class TlsIdentityStore {
   final privateKey = pair.privateKey as RSAPrivateKey;
   final publicKey = pair.publicKey as RSAPublicKey;
   final csr = X509Utils.generateRsaCsrPem(
-    {'CN': 'MobileVault', 'O': 'MobileVault'},
+    {'CN': 'bluVault', 'O': 'neurablu'},
     privateKey,
     publicKey,
-    san: ['mobilevault.local'],
+    san: ['bluvault.local'],
   );
   final cert = X509Utils.generateSelfSignedCertificate(
     privateKey,
     csr,
     800,
-    sans: ['mobilevault.local'],
+    sans: ['bluvault.local'],
     serialNumber: '${DateTime.now().millisecondsSinceEpoch}',
     // No keyUsage extension: basic_utils encodes its bit string with a set
     // padding bit, which BoringSSL (dart:io) rejects as invalid DER.
