@@ -46,3 +46,9 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# App Store Connect API keys and other signing secrets: never commit
+*.p8
+AuthKey_*
+*.mobileprovision
+*.p12
