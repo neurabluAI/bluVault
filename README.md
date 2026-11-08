@@ -46,11 +46,37 @@ See [CONCEPT.md](CONCEPT.md) for the full concept.
   auto-clear isn't built.
 - **Root and jailbreak detection** is not included yet.
 
+## Status: M2 – Files & photos ✅
+
+- **Adding items:** take a photo, choose photos from the library, or import files. The
+  camera never saves to the photo library.
+- **Storage:** each file is stored as encrypted 256 KB chunks with its own key. Every
+  chunk is bound to its file and position, so chunks can't be swapped, and any byte
+  range can be read without decrypting the whole file (needed for the M5 network
+  drive).
+- **Temporary copies:** the pickers make plaintext copies inside the app sandbox, and
+  these are deleted right after encryption. Originals elsewhere are never deleted;
+  the app reminds you that they're still there.
+- **Thumbnails:** photos get thumbnails, generated in memory and stored encrypted.
+- **Viewers:** images (zoomable), PDFs and text files open in the app. Content is
+  decrypted into memory only. Text selection is off in the PDF and text viewers, and
+  Flutter's image cache is cleared on lock.
+- **Managing files:** rename, move between Photos and Files, and delete.
+- **Auto-lock while picking:** the system pickers don't trigger auto-lock. The vault
+  still locks if you stay away more than 5 minutes.
+
+### M2 deviations
+- **Deleting originals:** there's no option to delete the original from the photo
+  library after import, because that needs full photo-library permission. The app
+  shows a hint instead.
+- **Video and audio** are stored and listed but can't be played in the app yet.
+- **iOS permission texts** are English only.
+
 ## Develop
 
 ```bash
 flutter pub get
-flutter test        # 61 tests: crypto, storage, lock logic, notes, auto-lock, full app flow
+flutter test        # 79 tests: crypto, storage, lock, notes, files, auto-lock, app flows
 flutter analyze
 flutter run
 ```

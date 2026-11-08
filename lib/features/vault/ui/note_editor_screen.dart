@@ -7,7 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../lock/ui/widgets/auto_lock_scope.dart';
 import '../data/note.dart';
-import '../logic/notes_cubit.dart';
+import '../logic/vault_cubit.dart';
 import 'widgets/secure_text_input.dart';
 
 /// Creates or edits a note. Changes are saved automatically.
@@ -27,7 +27,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
 
   late final TextEditingController _title;
   late final TextEditingController _body;
-  late final NotesCubit _notes;
+  late final VaultCubit _vault;
   late final AppLifecycleListener _lifecycle;
   Note? _note;
   String _savedTitle = '';
@@ -44,7 +44,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
     _savedBody = _note?.body ?? '';
     _title = TextEditingController(text: _savedTitle);
     _body = TextEditingController(text: _savedBody);
-    _notes = context.read<NotesCubit>();
+    _vault = context.read<VaultCubit>();
     // Save as soon as the app starts to leave the foreground, before the
     // auto-lock removes this screen.
     _lifecycle = AppLifecycleListener(onInactive: _flush);
@@ -70,7 +70,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
     if (title == _savedTitle && body == _savedBody) return;
     if (_note == null && title.trim().isEmpty && body.trim().isEmpty) return;
     try {
-      _note = await _notes.save(existing: _note, title: title, body: body);
+      _note = await _vault.saveNote(existing: _note, title: title, body: body);
       _savedTitle = title;
       _savedBody = body;
     } on Object catch (e) {
@@ -103,7 +103,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
     _debounce?.cancel();
     await _pendingSave;
     final id = _note?.id;
-    if (id != null) await _notes.delete(id);
+    if (id != null) await _vault.delete(id);
     if (mounted) Navigator.of(context).pop();
   }
 

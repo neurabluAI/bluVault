@@ -319,6 +319,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Content hidden'**
   String get privacyCoverLabel;
+
+  /// No description provided for @tabNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get tabNotes;
+
+  /// No description provided for @tabPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get tabPhotos;
+
+  /// No description provided for @tabFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get tabFiles;
+
+  /// No description provided for @addNote.
+  ///
+  /// In en, this message translates to:
+  /// **'New note'**
+  String get addNote;
+
+  /// No description provided for @addTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get addTakePhoto;
+
+  /// No description provided for @addChoosePhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photos'**
+  String get addChoosePhotos;
+
+  /// No description provided for @addImportFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Import files'**
+  String get addImportFiles;
+
+  /// No description provided for @photosEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No photos yet. Tap + to take or add one. Photos you add stay out of your gallery.'**
+  String get photosEmpty;
+
+  /// No description provided for @filesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No files yet. Tap + to import one.'**
+  String get filesEmpty;
+
+  /// No description provided for @importing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Encrypting 1 file…} other{Encrypting {count} files…}}'**
+  String importing(int count);
+
+  /// No description provided for @importFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file couldn\'t be imported.} other{{count} files couldn\'t be imported.}}'**
+  String importFailed(int count);
+
+  /// No description provided for @importOriginalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The original stays where it was. Delete it there if it shouldn\'t stay on the phone.'**
+  String get importOriginalHint;
+
+  /// No description provided for @fileRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get fileRename;
+
+  /// No description provided for @fileRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename file'**
+  String get fileRenameTitle;
+
+  /// No description provided for @fileNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'File name'**
+  String get fileNameHint;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @fileDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete file'**
+  String get fileDelete;
+
+  /// No description provided for @fileDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this file? This can\'t be undone.'**
+  String get fileDeleteConfirm;
+
+  /// No description provided for @fileMoveToPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to Photos'**
+  String get fileMoveToPhotos;
+
+  /// No description provided for @fileMoveToFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to Files'**
+  String get fileMoveToFiles;
+
+  /// No description provided for @fileNoPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'This file type can\'t be shown in the app. It stays encrypted in the vault.'**
+  String get fileNoPreview;
+
+  /// No description provided for @fileTooLargeToPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is too large to show in the app.'**
+  String get fileTooLargeToPreview;
+
+  /// No description provided for @fileOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This file couldn\'t be decrypted. It may be damaged.'**
+  String get fileOpenFailed;
+
+  /// No description provided for @fileDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'{type} · {size}'**
+  String fileDetails(String type, String size);
+
+  /// No description provided for @pickerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The picker couldn\'t be opened.'**
+  String get pickerFailed;
 }
 
 class _AppLocalizationsDelegate

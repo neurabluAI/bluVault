@@ -4,90 +4,98 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../lock/logic/lock_cubit.dart';
 import '../../settings/ui/settings_screen.dart';
-import '../data/note.dart';
-import '../logic/notes_cubit.dart';
-import 'note_editor_screen.dart';
-import 'widgets/note_tile.dart';
+import '../logic/vault_cubit.dart';
+import 'widgets/add_item_sheet.dart';
+import 'widgets/file_list.dart';
+import 'widgets/note_list.dart';
+import 'widgets/photo_grid.dart';
 
-/// The list of notes in the unlocked vault.
+/// The unlocked vault: notes, photos and files in three tabs.
 class VaultHomeScreen extends StatelessWidget {
   /// Creates the screen.
   const VaultHomeScreen({super.key});
 
-  void _openEditor(BuildContext context, Note? note) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => NoteEditorScreen(note: note)),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.notesTitle),
-        actions: [
-          IconButton(
-            tooltip: l10n.lockNow,
-            icon: const Icon(Icons.lock_outline),
-            onPressed: context.read<LockCubit>().lock,
-          ),
-          IconButton(
-            tooltip: l10n.settingsTitle,
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+    return DefaultTabController(
+      length: 3,
+      child: BlocListener<VaultCubit, VaultState>(
+        listenWhen: (a, b) =>
+            b.failedImports > 0 && a.failedImports != b.failedImports,
+        listener: (context, state) => ScaffoldMessenger.of(context)
+            .showSnackBar(
+              SnackBar(content: Text(l10n.importFailed(state.failedImports))),
+            ),
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(l10n.notesTitle),
+            actions: [
+              IconButton(
+                tooltip: l10n.lockNow,
+                icon: const Icon(Icons.lock_outline),
+                onPressed: context.read<LockCubit>().lock,
+              ),
+              IconButton(
+                tooltip: l10n.settingsTitle,
+                icon: const Icon(Icons.settings_outlined),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const SettingsScreen(),
+                  ),
+                ),
+              ),
+            ],
+            bottom: TabBar(
+              tabs: [
+                Tab(text: l10n.tabNotes),
+                Tab(text: l10n.tabPhotos),
+                Tab(text: l10n.tabFiles),
+              ],
             ),
           ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: l10n.newNote,
-        onPressed: () => _openEditor(context, null),
-        child: const Icon(Icons.add),
-      ),
-      body: BlocBuilder<NotesCubit, NotesState>(
-        builder: (context, state) {
-          if (state.status == NotesStatus.loading) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final warning = state.unreadable == 0
-              ? null
-              : ListTile(
-                  leading: Icon(
-                    Icons.warning_amber,
-                    color: Theme.of(context).colorScheme.error,
-                  ),
-                  title: Text(l10n.notesUnreadable(state.unreadable)),
-                );
-          if (state.notes.isEmpty) {
-            return Column(
-              children: [
-                ?warning,
-                Expanded(
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(l10n.notesEmpty, textAlign: TextAlign.center),
+          floatingActionButton: FloatingActionButton(
+            tooltip: l10n.addNote,
+            onPressed: () => showAddItemSheet(context),
+            child: const Icon(Icons.add),
+          ),
+          body: BlocBuilder<VaultCubit, VaultState>(
+            buildWhen: (a, b) =>
+                a.status != b.status ||
+                a.importing != b.importing ||
+                a.unreadable != b.unreadable,
+            builder: (context, state) {
+              if (state.status == VaultStatus.loading) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              return Column(
+                children: [
+                  if (state.importing > 0) ...[
+                    const LinearProgressIndicator(),
+                    ListTile(
+                      dense: true,
+                      leading: const Icon(Icons.lock_clock_outlined),
+                      title: Text(l10n.importing(state.importing)),
+                    ),
+                  ],
+                  if (state.unreadable > 0)
+                    ListTile(
+                      leading: Icon(
+                        Icons.warning_amber,
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                      title: Text(l10n.notesUnreadable(state.unreadable)),
+                    ),
+                  const Expanded(
+                    child: TabBarView(
+                      children: [NoteList(), PhotoGrid(), FileList()],
                     ),
                   ),
-                ),
-              ],
-            );
-          }
-          return ListView(
-            padding: const EdgeInsets.only(bottom: 88),
-            children: [
-              ?warning,
-              for (final note in state.notes)
-                NoteTile(
-                  key: ValueKey(note.id),
-                  note: note,
-                  onTap: () => _openEditor(context, note),
-                ),
-            ],
-          );
-        },
+                ],
+              );
+            },
+          ),
+        ),
       ),
     );
   }

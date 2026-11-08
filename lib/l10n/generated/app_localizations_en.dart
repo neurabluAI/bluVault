@@ -154,4 +154,102 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyCoverLabel => 'Content hidden';
+
+  @override
+  String get tabNotes => 'Notes';
+
+  @override
+  String get tabPhotos => 'Photos';
+
+  @override
+  String get tabFiles => 'Files';
+
+  @override
+  String get addNote => 'New note';
+
+  @override
+  String get addTakePhoto => 'Take photo';
+
+  @override
+  String get addChoosePhotos => 'Choose photos';
+
+  @override
+  String get addImportFiles => 'Import files';
+
+  @override
+  String get photosEmpty =>
+      'No photos yet. Tap + to take or add one. Photos you add stay out of your gallery.';
+
+  @override
+  String get filesEmpty => 'No files yet. Tap + to import one.';
+
+  @override
+  String importing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Encrypting $count files…',
+      one: 'Encrypting 1 file…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files couldn\'t be imported.',
+      one: '1 file couldn\'t be imported.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importOriginalHint =>
+      'The original stays where it was. Delete it there if it shouldn\'t stay on the phone.';
+
+  @override
+  String get fileRename => 'Rename';
+
+  @override
+  String get fileRenameTitle => 'Rename file';
+
+  @override
+  String get fileNameHint => 'File name';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get fileDelete => 'Delete file';
+
+  @override
+  String get fileDeleteConfirm => 'Delete this file? This can\'t be undone.';
+
+  @override
+  String get fileMoveToPhotos => 'Move to Photos';
+
+  @override
+  String get fileMoveToFiles => 'Move to Files';
+
+  @override
+  String get fileNoPreview =>
+      'This file type can\'t be shown in the app. It stays encrypted in the vault.';
+
+  @override
+  String get fileTooLargeToPreview =>
+      'This file is too large to show in the app.';
+
+  @override
+  String get fileOpenFailed =>
+      'This file couldn\'t be decrypted. It may be damaged.';
+
+  @override
+  String fileDetails(String type, String size) {
+    return '$type · $size';
+  }
+
+  @override
+  String get pickerFailed => 'The picker couldn\'t be opened.';
 }

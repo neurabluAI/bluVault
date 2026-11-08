@@ -4,8 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../utils/crypto_service.dart';
 import '../../../utils/vault_storage.dart';
 import '../../settings/logic/settings_cubit.dart';
-import '../../vault/data/note_repository.dart';
-import '../../vault/logic/notes_cubit.dart';
+import '../../vault/data/vault_repository.dart';
+import '../../vault/logic/vault_cubit.dart';
 import '../logic/lock_cubit.dart';
 import '../logic/lock_state.dart';
 import 'setup_pin_screen.dart';
@@ -30,7 +30,13 @@ class LockGate extends StatelessWidget {
   Widget build(BuildContext context) {
     return PrivacyCover(
       child: ScreenshotWarning(
-        child: BlocBuilder<LockCubit, VaultLockState>(
+        child: BlocConsumer<LockCubit, VaultLockState>(
+          // Decoded photos and thumbnails live in Flutter's image cache;
+          // drop them as soon as the vault locks.
+          listenWhen: (a, b) => a is LockUnlocked && b is! LockUnlocked,
+          listener: (context, state) => PaintingBinding.instance.imageCache
+            ..clear()
+            ..clearLiveImages(),
           builder: (context, state) => switch (state) {
             LockLoading() => const _LockedArea(
               pageKey: 'loading',
@@ -47,8 +53,8 @@ class LockGate extends StatelessWidget {
             LockUnlocked(:final session) => BlocProvider(
               // A new session gets a fresh cubit with a fresh repository.
               key: ObjectKey(session),
-              create: (context) => NotesCubit(
-                NoteRepository(
+              create: (context) => VaultCubit(
+                VaultRepository(
                   session: session,
                   storage: context.read<VaultStorage>(),
                   crypto: context.read<CryptoService>(),

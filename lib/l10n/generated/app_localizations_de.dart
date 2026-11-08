@@ -157,4 +157,104 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyCoverLabel => 'Inhalt ausgeblendet';
+
+  @override
+  String get tabNotes => 'Notizen';
+
+  @override
+  String get tabPhotos => 'Fotos';
+
+  @override
+  String get tabFiles => 'Dateien';
+
+  @override
+  String get addNote => 'Neue Notiz';
+
+  @override
+  String get addTakePhoto => 'Foto aufnehmen';
+
+  @override
+  String get addChoosePhotos => 'Fotos auswählen';
+
+  @override
+  String get addImportFiles => 'Dateien importieren';
+
+  @override
+  String get photosEmpty =>
+      'Noch keine Fotos. Tippe auf +, um eines aufzunehmen oder hinzuzufügen. Fotos hier landen nicht in deiner Galerie.';
+
+  @override
+  String get filesEmpty =>
+      'Noch keine Dateien. Tippe auf +, um eine zu importieren.';
+
+  @override
+  String importing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateien werden verschlüsselt…',
+      one: '1 Datei wird verschlüsselt…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateien konnten nicht importiert werden.',
+      one: '1 Datei konnte nicht importiert werden.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importOriginalHint =>
+      'Das Original bleibt, wo es war. Lösche es dort, wenn es nicht auf dem Handy bleiben soll.';
+
+  @override
+  String get fileRename => 'Umbenennen';
+
+  @override
+  String get fileRenameTitle => 'Datei umbenennen';
+
+  @override
+  String get fileNameHint => 'Dateiname';
+
+  @override
+  String get save => 'Speichern';
+
+  @override
+  String get fileDelete => 'Datei löschen';
+
+  @override
+  String get fileDeleteConfirm =>
+      'Diese Datei löschen? Das kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get fileMoveToPhotos => 'Zu Fotos verschieben';
+
+  @override
+  String get fileMoveToFiles => 'Zu Dateien verschieben';
+
+  @override
+  String get fileNoPreview =>
+      'Dieser Dateityp kann in der App nicht angezeigt werden. Er bleibt verschlüsselt im Tresor.';
+
+  @override
+  String get fileTooLargeToPreview =>
+      'Diese Datei ist zu groß, um sie in der App anzuzeigen.';
+
+  @override
+  String get fileOpenFailed =>
+      'Diese Datei konnte nicht entschlüsselt werden. Sie ist möglicherweise beschädigt.';
+
+  @override
+  String fileDetails(String type, String size) {
+    return '$type · $size';
+  }
+
+  @override
+  String get pickerFailed => 'Die Auswahl konnte nicht geöffnet werden.';
 }

@@ -1,14 +1,14 @@
-import 'package:equatable/equatable.dart';
+import 'vault_item.dart';
 
 /// A text note stored in the vault.
-class Note extends Equatable {
+class Note extends VaultItem {
   /// Creates a note.
   const Note({
-    required this.id,
+    required super.id,
     required this.title,
     required this.body,
-    required this.createdAt,
-    required this.updatedAt,
+    required super.createdAt,
+    required super.updatedAt,
   });
 
   /// Restores a note serialised with [toJson].
@@ -20,20 +20,14 @@ class Note extends Equatable {
     updatedAt: DateTime.parse(json['updatedAt'] as String),
   );
 
-  /// Random UUID, also the blob's file name.
-  final String id;
+  /// Value of the `type` field in the serialised form.
+  static const String type = 'note';
 
   /// Title shown in the list. May be empty.
   final String title;
 
   /// Note text.
   final String body;
-
-  /// When the note was created (UTC).
-  final DateTime createdAt;
-
-  /// When the note was last changed (UTC).
-  final DateTime updatedAt;
 
   /// Whether the note has no title and no text.
   bool get isEmpty => title.trim().isEmpty && body.trim().isEmpty;
@@ -47,8 +41,9 @@ class Note extends Equatable {
     updatedAt: updatedAt ?? this.updatedAt,
   );
 
-  /// Serialises the note. This JSON is only ever stored encrypted.
+  @override
   Map<String, dynamic> toJson() => {
+    'type': type,
     'id': id,
     'title': title,
     'body': body,

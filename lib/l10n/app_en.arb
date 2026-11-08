@@ -11,17 +11,41 @@
   "unlockTitle": "Enter your PIN",
   "unlockWrongPin": "Wrong PIN.",
   "unlockAttemptsLeft": "{count, plural, =1{1 attempt left before the vault is deleted.} other{{count} attempts left before the vault is deleted.}}",
-  "@unlockAttemptsLeft": {"placeholders": {"count": {"type": "int"}}},
+  "@unlockAttemptsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "unlockLockedOut": "Too many wrong PINs. Try again in {time}.",
-  "@unlockLockedOut": {"placeholders": {"time": {"type": "String"}}},
+  "@unlockLockedOut": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "unlockChecking": "Checking…",
   "pinDeleteDigit": "Delete digit",
   "pinDigitsEntered": "{count} of 6 digits entered",
-  "@pinDigitsEntered": {"placeholders": {"count": {"type": "int"}}},
+  "@pinDigitsEntered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "notesTitle": "Vault",
   "notesEmpty": "No notes yet. Tap + to add one.",
   "notesUnreadable": "{count, plural, =1{1 item couldn't be read.} other{{count} items couldn't be read.}}",
-  "@notesUnreadable": {"placeholders": {"count": {"type": "int"}}},
+  "@notesUnreadable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "newNote": "New note",
   "untitledNote": "Untitled",
   "noteTitleHint": "Title",
@@ -34,12 +58,67 @@
   "settingsTitle": "Settings",
   "settingsAutoLock": "Lock after inactivity",
   "settingsAutoLockMinutes": "{minutes, plural, =1{1 minute} other{{minutes} minutes}}",
-  "@settingsAutoLockMinutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@settingsAutoLockMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "settingsAutoLockHint": "The vault also locks whenever you leave the app.",
   "settingsWipeOnFailures": "Delete vault after 10 wrong PINs",
   "settingsWipeOnFailuresHint": "Protects your notes if someone tries to guess your PIN.",
   "settingsDeleteVault": "Delete vault",
   "settingsDeleteVaultConfirm": "This permanently deletes all notes on this device.",
   "screenshotWarning": "A screenshot was taken. It's now in your Photos and may contain vault content.",
-  "privacyCoverLabel": "Content hidden"
+  "privacyCoverLabel": "Content hidden",
+  "tabNotes": "Notes",
+  "tabPhotos": "Photos",
+  "tabFiles": "Files",
+  "addNote": "New note",
+  "addTakePhoto": "Take photo",
+  "addChoosePhotos": "Choose photos",
+  "addImportFiles": "Import files",
+  "photosEmpty": "No photos yet. Tap + to take or add one. Photos you add stay out of your gallery.",
+  "filesEmpty": "No files yet. Tap + to import one.",
+  "importing": "{count, plural, =1{Encrypting 1 file…} other{Encrypting {count} files…}}",
+  "importFailed": "{count, plural, =1{1 file couldn't be imported.} other{{count} files couldn't be imported.}}",
+  "importOriginalHint": "The original stays where it was. Delete it there if it shouldn't stay on the phone.",
+  "fileRename": "Rename",
+  "fileRenameTitle": "Rename file",
+  "fileNameHint": "File name",
+  "save": "Save",
+  "fileDelete": "Delete file",
+  "fileDeleteConfirm": "Delete this file? This can't be undone.",
+  "fileMoveToPhotos": "Move to Photos",
+  "fileMoveToFiles": "Move to Files",
+  "fileNoPreview": "This file type can't be shown in the app. It stays encrypted in the vault.",
+  "fileTooLargeToPreview": "This file is too large to show in the app.",
+  "fileOpenFailed": "This file couldn't be decrypted. It may be damaged.",
+  "fileDetails": "{type} · {size}",
+  "@fileDetails": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "pickerFailed": "The picker couldn't be opened.",
+  "@importing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@importFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

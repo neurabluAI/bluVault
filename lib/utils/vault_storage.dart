@@ -9,7 +9,8 @@ import 'package:path_provider/path_provider.dart';
 /// ```
 /// <app support>/vault/
 ///   vault_id          id of the vault these files belong to
-///   items/<uuid>.bin  one encrypted blob per item
+///   items/<uuid>.bin            one encrypted metadata blob per item
+///   items/<uuid>.chunks/<n>     encrypted content chunks of a file item
 /// ```
 /// This class only moves opaque bytes; it never sees plaintext.
 class VaultStorage {
@@ -83,10 +84,54 @@ class VaultStorage {
     await _writeAtomically(_itemFile(id), bytes);
   }
 
-  /// Deletes item [id]. Does nothing if it doesn't exist.
+  /// Deletes item [id] and its content chunks. Does nothing if it doesn't
+  /// exist.
   Future<void> deleteItem(String id) async {
     final file = _itemFile(id);
     if (await file.exists()) await file.delete();
+    await deleteChunks(id);
+  }
+
+  Directory _chunkDir(String id) {
+    _itemFile(id); // validates the id
+    return Directory('${_itemsDir.path}/$id.chunks');
+  }
+
+  /// Writes content chunk [index] of item [id].
+  Future<void> writeChunk(String id, int index, Uint8List bytes) async {
+    final dir = _chunkDir(id);
+    await dir.create(recursive: true);
+    await _writeAtomically(File('${dir.path}/$index'), bytes);
+  }
+
+  /// Reads content chunk [index] of item [id], or `null` if it's missing.
+  Future<Uint8List?> readChunk(String id, int index) async {
+    final file = File('${_chunkDir(id).path}/$index');
+    if (!await file.exists()) return null;
+    return file.readAsBytes();
+  }
+
+  /// Deletes all content chunks of item [id].
+  Future<void> deleteChunks(String id) async {
+    final dir = _chunkDir(id);
+    if (await dir.exists()) await dir.delete(recursive: true);
+  }
+
+  /// Deletes chunk folders that have no metadata blob, left behind by an
+  /// import that was interrupted. Returns how many were removed.
+  Future<int> deleteOrphanedChunks() async {
+    if (!await _itemsDir.exists()) return 0;
+    var removed = 0;
+    await for (final entity in _itemsDir.list()) {
+      final name = entity.uri.pathSegments.where((s) => s.isNotEmpty).last;
+      if (entity is! Directory || !name.endsWith('.chunks')) continue;
+      final id = name.substring(0, name.length - '.chunks'.length);
+      if (!_idPattern.hasMatch(id) || !await _itemFile(id).exists()) {
+        await entity.delete(recursive: true);
+        removed++;
+      }
+    }
+    return removed;
   }
 
   /// Deletes every file of the vault.

@@ -6,6 +6,7 @@ import 'features/lock/logic/lock_cubit.dart';
 import 'features/lock/ui/lock_gate.dart';
 import 'features/settings/data/settings_repository.dart';
 import 'features/settings/logic/settings_cubit.dart';
+import 'features/vault/data/picker_service.dart';
 import 'features/vault/ui/vault_home_screen.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'utils/crypto_service.dart';
@@ -21,6 +22,7 @@ class MobileVaultApp extends StatelessWidget {
     required this.storage,
     required this.crypto,
     this.kdfParams = KdfParams.standard,
+    this.picker,
   });
 
   /// Keychain / Keystore access.
@@ -35,6 +37,9 @@ class MobileVaultApp extends StatelessWidget {
   /// Argon2id parameters for new vaults.
   final KdfParams kdfParams;
 
+  /// Camera / photo / file pickers; the platform ones when `null`.
+  final PickerService? picker;
+
   @override
   Widget build(BuildContext context) {
     final settingsRepository = SettingsRepository(store);
@@ -42,6 +47,9 @@ class MobileVaultApp extends StatelessWidget {
       providers: [
         RepositoryProvider.value(value: storage),
         RepositoryProvider.value(value: crypto),
+        RepositoryProvider<PickerService>(
+          create: (_) => picker ?? PlatformPickerService(),
+        ),
       ],
       child: MultiBlocProvider(
         providers: [

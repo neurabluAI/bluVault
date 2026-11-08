@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'dart:io';
+
 import 'package:mobilevault/app.dart';
+import 'package:mobilevault/features/vault/data/file_item.dart';
+import 'package:mobilevault/features/vault/data/picker_service.dart';
+import 'package:mobilevault/features/vault/ui/file_viewer_screen.dart';
 import 'package:mobilevault/features/lock/ui/setup_pin_screen.dart';
 import 'package:mobilevault/features/lock/ui/unlock_screen.dart';
 import 'package:mobilevault/features/vault/ui/vault_home_screen.dart';
@@ -57,13 +63,15 @@ void main() {
 
     await enterPin(tester, '482915');
     expect(find.text('Enter your PIN again'), findsOneWidget);
-    await enterPin(tester, '482915', until: find.byType(VaultHomeScreen));
+    await enterPin(tester, '482915', until: find.text('No notes yet. Tap + to add one.'));
     await settleReal(tester);
     expect(find.byType(VaultHomeScreen), findsOneWidget);
     expect(find.text('No notes yet. Tap + to add one.'), findsOneWidget);
 
     // Write a note; it autosaves.
     await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('New note'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'Bank');
     await tester.pump(const Duration(seconds: 1));
@@ -88,4 +96,83 @@ void main() {
     expect(find.byType(VaultHomeScreen), findsOneWidget);
     expect(find.text('Bank'), findsOneWidget);
   });
+
+  testWidgets('import a file, view it decrypted, temp copy is gone', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    final storage = (await tester.runAsync(tempStorage))!;
+    final picked = (await tester.runAsync(() async {
+      final dir = await Directory.systemTemp.createTemp('picked');
+      addTearDownDir(dir);
+      return File('${dir.path}/passwords.txt')
+        ..writeAsStringSync('wifi: hunter2');
+    }))!;
+    final picker = FakePicker([
+      ImportSource(
+        path: picked.path,
+        name: 'passwords.txt',
+        kind: FileKind.document,
+        deleteAfterImport: true,
+      ),
+    ]);
+    await tester.pumpWidget(
+      MobileVaultApp(
+        store: InMemorySecureStore(),
+        storage: storage,
+        crypto: CryptoService(),
+        kdfParams: fastKdf,
+        picker: picker,
+      ),
+    );
+    await settleReal(tester, until: find.byType(SetupPinScreen));
+    await enterPin(tester, '482915');
+    await enterPin(tester, '482915', until: find.text('No notes yet. Tap + to add one.'));
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Import files'));
+    // pump, not pumpAndSettle: the progress bar animates until the real
+    // (non-fake-time) import finishes.
+    await tester.pump();
+    await settleReal(tester, until: find.textContaining('original stays'));
+    await tester.tap(find.text('Files'));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await settleReal(tester, until: find.text('passwords.txt'));
+    expect(find.text('passwords.txt'), findsOneWidget);
+    expect(picker.cleanedUp, isTrue);
+    expect((await tester.runAsync(picked.exists))!, isFalse);
+
+    await tester.tap(find.text('passwords.txt'));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await settleReal(tester, until: find.text('wifi: hunter2'));
+    expect(find.byType(FileViewerScreen), findsOneWidget);
+    expect(find.text('wifi: hunter2'), findsOneWidget);
+  });
+}
+
+class FakePicker implements PickerService {
+  FakePicker(this.files);
+
+  final List<ImportSource> files;
+  bool cleanedUp = false;
+
+  @override
+  Future<List<ImportSource>> pickFiles() async => files;
+
+  @override
+  Future<List<ImportSource>> pickPhotos() async => const [];
+
+  @override
+  Future<List<ImportSource>> takePhoto() async => const [];
+
+  @override
+  Future<void> cleanUp() async => cleanedUp = true;
 }

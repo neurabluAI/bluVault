@@ -7,6 +7,10 @@
 	<false/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>Take photos that go straight into your encrypted vault, not into your photo library.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose photos to copy into your encrypted vault.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
