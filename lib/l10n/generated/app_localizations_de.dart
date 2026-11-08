@@ -423,4 +423,40 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get mediaPause => 'Pause';
+
+  @override
+  String get biometricUseFace => 'Face ID verwenden';
+
+  @override
+  String get biometricUseFingerprint => 'Fingerabdruck verwenden';
+
+  @override
+  String get biometricUseOther => 'Biometrie verwenden';
+
+  @override
+  String get biometricPromptTitle => 'bluVault entsperren';
+
+  @override
+  String get biometricPromptCancel => 'PIN verwenden';
+
+  @override
+  String get biometricInvalidated =>
+      'Face ID oder Fingerabdrücke wurden auf diesem Gerät geändert. Entsperre mit deiner PIN und schalte das biometrische Entsperren in den Einstellungen wieder ein.';
+
+  @override
+  String get settingsBiometricFace => 'Mit Face ID entsperren';
+
+  @override
+  String get settingsBiometricFingerprint => 'Mit Fingerabdruck entsperren';
+
+  @override
+  String get settingsBiometricOther => 'Biometrisch entsperren';
+
+  @override
+  String get settingsBiometricHint =>
+      'Deine PIN funktioniert immer auch. Wird ein neues Gesicht oder ein neuer Fingerabdruck auf dem Gerät hinzugefügt, schaltet sich das aus.';
+
+  @override
+  String get settingsBiometricFailed =>
+      'Das biometrische Entsperren konnte nicht eingeschaltet werden.';
 }

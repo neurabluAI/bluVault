@@ -141,11 +141,35 @@ Finder → **⌘K** → `https://<phone-ip>:8443`.
     traffic to 127.0.0.1 only, and iOS sets `NSAllowsLocalNetworking`.
   - Videos have no thumbnails yet; they show a play badge instead.
 
+## Face ID / fingerprint unlock
+
+- **How it's stored:** turned on in Settings (only while unlocked). The vault key is
+  stored a second time in an item that the operating system only releases after a
+  successful biometric check.
+  - **iOS:** Keychain with `biometryCurrentSet`. Adding or removing a face or finger
+    makes the item unreadable, so nobody can enroll their own finger and unlock.
+  - **Android:** Keystore key with `strongBiometricOnly`, checked on every read and
+    invalidated by new enrollments.
+  - The device passcode can't open the vault: the vault PIN is the fallback.
+- **Key check:** before a key from biometric storage is used, it's checked against a
+  value encrypted with the real key, so a wrong or corrupted key never opens the
+  vault.
+- **Lock screen:**
+  - prompts automatically once when it appears and after returning to the app,
+    never again right after you cancel;
+  - shows a "Use Face ID" / "Use fingerprint" button;
+  - cancelling doesn't count as a wrong PIN, and a biometric unlock resets the
+    wrong-PIN counter.
+- **When the device's biometrics change,** the feature switches itself off and the
+  lock screen explains why.
+- **Cleanup:** deleting the vault, or reinstalling on iOS, also deletes the
+  biometric key.
+
 ## Develop
 
 ```bash
 flutter pub get
-flutter test        # 145 tests: crypto, storage, lock, notes, files, folders, media, WebDAV, app flows
+flutter test        # 156 tests: crypto, storage, lock, biometrics, notes, files, folders, media, WebDAV, app flows
 flutter analyze
 flutter run
 ```

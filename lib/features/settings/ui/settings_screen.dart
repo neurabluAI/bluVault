@@ -5,6 +5,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../lock/logic/lock_cubit.dart';
 import '../data/settings_repository.dart';
 import '../logic/settings_cubit.dart';
+import 'widgets/biometric_setting_tile.dart';
 
 /// Auto-lock, brute-force protection and vault deletion.
 class SettingsScreen extends StatelessWidget {
@@ -67,6 +68,7 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
+            const BiometricSettingTile(),
             SwitchListTile(
               title: Text(l10n.settingsWipeOnFailures),
               subtitle: Text(l10n.settingsWipeOnFailuresHint),

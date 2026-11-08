@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'dart:io';
 
 import 'package:mobilevault/app.dart';
+import 'package:mobilevault/features/lock/data/biometric_unlock.dart';
 import 'package:mobilevault/features/vault/data/file_item.dart';
 import 'package:mobilevault/features/vault/data/picker_service.dart';
 import 'package:mobilevault/features/vault/ui/file_viewer_screen.dart';
@@ -49,6 +50,7 @@ void main() {
         storage: storage,
         crypto: CryptoService(),
         kdfParams: fastKdf,
+        biometrics: FakeBiometricUnlock()..kind = BiometricKind.none,
       ),
     );
     await settleReal(tester, until: find.byType(SetupPinScreen));
@@ -129,6 +131,7 @@ void main() {
         storage: storage,
         crypto: CryptoService(),
         kdfParams: fastKdf,
+        biometrics: FakeBiometricUnlock()..kind = BiometricKind.none,
         picker: picker,
       ),
     );

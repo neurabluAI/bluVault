@@ -181,5 +181,16 @@
   "duplicate": "Duplicate",
   "copySuffix": "copy",
   "mediaPlay": "Play",
-  "mediaPause": "Pause"
+  "mediaPause": "Pause",
+  "biometricUseFace": "Use Face ID",
+  "biometricUseFingerprint": "Use fingerprint",
+  "biometricUseOther": "Use biometrics",
+  "biometricPromptTitle": "Unlock bluVault",
+  "biometricPromptCancel": "Use PIN",
+  "biometricInvalidated": "Face ID or fingerprints changed on this device. Unlock with your PIN and turn biometric unlock on again in Settings.",
+  "settingsBiometricFace": "Unlock with Face ID",
+  "settingsBiometricFingerprint": "Unlock with fingerprint",
+  "settingsBiometricOther": "Unlock with biometrics",
+  "settingsBiometricHint": "Your PIN always works too. Adding a new face or fingerprint to the device turns this off.",
+  "settingsBiometricFailed": "Biometric unlock couldn't be turned on."
 }

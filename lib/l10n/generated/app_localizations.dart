@@ -751,6 +751,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pause'**
   String get mediaPause;
+
+  /// No description provided for @biometricUseFace.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Face ID'**
+  String get biometricUseFace;
+
+  /// No description provided for @biometricUseFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use fingerprint'**
+  String get biometricUseFingerprint;
+
+  /// No description provided for @biometricUseOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Use biometrics'**
+  String get biometricUseOther;
+
+  /// No description provided for @biometricPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock bluVault'**
+  String get biometricPromptTitle;
+
+  /// No description provided for @biometricPromptCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Use PIN'**
+  String get biometricPromptCancel;
+
+  /// No description provided for @biometricInvalidated.
+  ///
+  /// In en, this message translates to:
+  /// **'Face ID or fingerprints changed on this device. Unlock with your PIN and turn biometric unlock on again in Settings.'**
+  String get biometricInvalidated;
+
+  /// No description provided for @settingsBiometricFace.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with Face ID'**
+  String get settingsBiometricFace;
+
+  /// No description provided for @settingsBiometricFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with fingerprint'**
+  String get settingsBiometricFingerprint;
+
+  /// No description provided for @settingsBiometricOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with biometrics'**
+  String get settingsBiometricOther;
+
+  /// No description provided for @settingsBiometricHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your PIN always works too. Adding a new face or fingerprint to the device turns this off.'**
+  String get settingsBiometricHint;
+
+  /// No description provided for @settingsBiometricFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric unlock couldn\'t be turned on.'**
+  String get settingsBiometricFailed;
 }
 
 class _AppLocalizationsDelegate

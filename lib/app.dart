@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'features/lock/data/biometric_unlock.dart';
 import 'features/lock/data/key_repository.dart';
 import 'features/lock/logic/lock_cubit.dart';
 import 'features/lock/ui/lock_gate.dart';
@@ -23,6 +24,7 @@ class BluVaultApp extends StatelessWidget {
     required this.crypto,
     this.kdfParams = KdfParams.standard,
     this.picker,
+    this.biometrics,
   });
 
   /// Keychain / Keystore access.
@@ -39,6 +41,9 @@ class BluVaultApp extends StatelessWidget {
 
   /// Camera / photo / file pickers; the platform ones when `null`.
   final PickerService? picker;
+
+  /// Face ID / fingerprint unlock; the platform one when `null`.
+  final BiometricUnlock? biometrics;
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +69,7 @@ class BluVaultApp extends StatelessWidget {
               ),
               storage: storage,
               settings: settingsRepository,
+              biometrics: biometrics ?? PlatformBiometricUnlock(store),
             )..init(),
           ),
           BlocProvider(

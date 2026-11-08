@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../data/biometric_unlock.dart';
 import '../data/vault_session.dart';
 
 /// State of the vault lock.
@@ -38,6 +39,8 @@ final class LockLocked extends VaultLockState {
     this.verifying = false,
     this.lastAttemptFailed = false,
     this.attemptsBeforeWipe,
+    this.biometricKind = BiometricKind.none,
+    this.biometricInvalidated = false,
   });
 
   /// Consecutive wrong PINs.
@@ -56,6 +59,14 @@ final class LockLocked extends VaultLockState {
   /// is off.
   final int? attemptsBeforeWipe;
 
+  /// Biometric that can unlock the vault, or [BiometricKind.none] when
+  /// biometric unlock is off or unavailable.
+  final BiometricKind biometricKind;
+
+  /// Biometric unlock was just turned off because the device's faces or
+  /// fingerprints changed.
+  final bool biometricInvalidated;
+
   /// Returns a copy with the given fields replaced.
   LockLocked copyWith({bool? verifying}) => LockLocked(
     failedAttempts: failedAttempts,
@@ -63,6 +74,8 @@ final class LockLocked extends VaultLockState {
     verifying: verifying ?? this.verifying,
     lastAttemptFailed: lastAttemptFailed,
     attemptsBeforeWipe: attemptsBeforeWipe,
+    biometricKind: biometricKind,
+    biometricInvalidated: biometricInvalidated,
   );
 
   @override
@@ -72,6 +85,8 @@ final class LockLocked extends VaultLockState {
     verifying,
     lastAttemptFailed,
     attemptsBeforeWipe,
+    biometricKind,
+    biometricInvalidated,
   ];
 }
 

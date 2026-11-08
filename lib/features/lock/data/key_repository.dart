@@ -44,6 +44,8 @@ class KeyRepository {
   static const String _kSalt = 'vault.salt';
   static const String _kKdf = 'vault.kdf';
   static const String _kWrappedKey = 'vault.wrappedKey';
+  static const String _kKeyCheck = 'vault.keyCheck';
+  static const String _keyCheckText = 'bluvault-key-check-v1';
   static const String _kFailed = 'lock.failedAttempts';
   static const String _kLockedUntil = 'lock.lockedUntil';
 
@@ -69,6 +71,7 @@ class KeyRepository {
       await _store.write(_kKdf, jsonEncode(_kdfParams.toJson()));
       await _store.write(_kWrappedKey, jsonEncode(wrapped.toJson()));
       await _store.write(_kVaultId, id);
+      await ensureKeyCheck(masterKey);
     } finally {
       CryptoService.wipe(kek);
     }
@@ -101,6 +104,39 @@ class KeyRepository {
       return null;
     } finally {
       CryptoService.wipe(kek);
+    }
+  }
+
+  /// Stores a value encrypted with [masterKey], so a key from somewhere
+  /// else (biometric storage) can be checked before it's used. Vaults
+  /// created before this existed get it on their next PIN unlock.
+  Future<void> ensureKeyCheck(Uint8List masterKey) async {
+    if (await _store.read(_kKeyCheck) != null) return;
+    final id = await vaultId();
+    if (id == null) return;
+    final box = await _crypto.seal(
+      masterKey,
+      utf8.encode(_keyCheckText),
+      aad: utf8.encode(id),
+    );
+    await _store.write(_kKeyCheck, jsonEncode(box.toJson()));
+  }
+
+  /// Whether [masterKey] is the key of this vault. Without a stored check
+  /// (old vault, never unlocked by PIN since) this can't be known: `false`.
+  Future<bool> isMasterKey(Uint8List masterKey) async {
+    final id = await vaultId();
+    final text = await _store.read(_kKeyCheck);
+    if (id == null || text == null) return false;
+    try {
+      final clear = await _crypto.open(
+        masterKey,
+        SealedBox.fromJson(jsonDecode(text) as Map<String, dynamic>),
+        aad: utf8.encode(id),
+      );
+      return utf8.decode(clear) == _keyCheckText;
+    } on CryptoFailure {
+      return false;
     }
   }
 

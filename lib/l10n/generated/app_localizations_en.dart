@@ -417,4 +417,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mediaPause => 'Pause';
+
+  @override
+  String get biometricUseFace => 'Use Face ID';
+
+  @override
+  String get biometricUseFingerprint => 'Use fingerprint';
+
+  @override
+  String get biometricUseOther => 'Use biometrics';
+
+  @override
+  String get biometricPromptTitle => 'Unlock bluVault';
+
+  @override
+  String get biometricPromptCancel => 'Use PIN';
+
+  @override
+  String get biometricInvalidated =>
+      'Face ID or fingerprints changed on this device. Unlock with your PIN and turn biometric unlock on again in Settings.';
+
+  @override
+  String get settingsBiometricFace => 'Unlock with Face ID';
+
+  @override
+  String get settingsBiometricFingerprint => 'Unlock with fingerprint';
+
+  @override
+  String get settingsBiometricOther => 'Unlock with biometrics';
+
+  @override
+  String get settingsBiometricHint =>
+      'Your PIN always works too. Adding a new face or fingerprint to the device turns this off.';
+
+  @override
+  String get settingsBiometricFailed =>
+      'Biometric unlock couldn\'t be turned on.';
 }

@@ -108,5 +108,16 @@
   "duplicate": "Duplizieren",
   "copySuffix": "Kopie",
   "mediaPlay": "Abspielen",
-  "mediaPause": "Pause"
+  "mediaPause": "Pause",
+  "biometricUseFace": "Face ID verwenden",
+  "biometricUseFingerprint": "Fingerabdruck verwenden",
+  "biometricUseOther": "Biometrie verwenden",
+  "biometricPromptTitle": "bluVault entsperren",
+  "biometricPromptCancel": "PIN verwenden",
+  "biometricInvalidated": "Face ID oder Fingerabdrücke wurden auf diesem Gerät geändert. Entsperre mit deiner PIN und schalte das biometrische Entsperren in den Einstellungen wieder ein.",
+  "settingsBiometricFace": "Mit Face ID entsperren",
+  "settingsBiometricFingerprint": "Mit Fingerabdruck entsperren",
+  "settingsBiometricOther": "Biometrisch entsperren",
+  "settingsBiometricHint": "Deine PIN funktioniert immer auch. Wird ein neues Gesicht oder ein neuer Fingerabdruck auf dem Gerät hinzugefügt, schaltet sich das aus.",
+  "settingsBiometricFailed": "Das biometrische Entsperren konnte nicht eingeschaltet werden."
 }
