@@ -176,3 +176,20 @@ flutter run
 
 Code layout follows the concept: `lib/features/{lock,vault,settings,network_drive}/{data,logic,ui}`
 and `lib/utils` (crypto, secure store, vault storage, privacy guard).
+
+## License
+
+bluVault is free software: you can redistribute it and/or modify it under the
+terms of the **GNU General Public License v3** (see [LICENSE](LICENSE)).
+
+- The App Store version is published by NEURABLU AI S.L., the copyright
+  holder. Buying it supports development; building the app yourself from this
+  source is always possible.
+- The **bluVault name and icon are not covered by the license**
+  (see [TRADEMARKS.md](TRADEMARKS.md)).
+- Contributions require signing the [CLA](CLA.md) (see
+  [CONTRIBUTING.md](CONTRIBUTING.md)).
+- Security issues: please report privately (see [SECURITY.md](SECURITY.md)).
+
+Copyright © 2026 NEURABLU AI S.L.
+
