@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "dev.mobilevault.mobilevault"
+    namespace = "ai.neurablu.bluvault"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 

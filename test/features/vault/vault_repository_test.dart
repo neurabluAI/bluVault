@@ -3,12 +3,12 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobilevault/features/lock/data/vault_session.dart';
-import 'package:mobilevault/features/vault/data/file_item.dart';
-import 'package:mobilevault/features/vault/data/note.dart';
-import 'package:mobilevault/features/vault/data/vault_repository.dart';
-import 'package:mobilevault/utils/crypto_service.dart';
-import 'package:mobilevault/utils/vault_storage.dart';
+import 'package:bluvault/features/lock/data/vault_session.dart';
+import 'package:bluvault/features/vault/data/file_item.dart';
+import 'package:bluvault/features/vault/data/note.dart';
+import 'package:bluvault/features/vault/data/vault_repository.dart';
+import 'package:bluvault/utils/crypto_service.dart';
+import 'package:bluvault/utils/vault_storage.dart';
 
 import '../../helpers/fakes.dart';
 

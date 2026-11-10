@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobilevault/features/network_drive/data/drive_credentials.dart';
-import 'package:mobilevault/features/network_drive/data/network_address.dart';
+import 'package:bluvault/features/network_drive/data/drive_credentials.dart';
+import 'package:bluvault/features/network_drive/data/network_address.dart';
 
 ({String name, InternetAddress address}) c(String name, String ip) =>
     (name: name, address: InternetAddress(ip));

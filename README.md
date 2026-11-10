@@ -109,7 +109,7 @@ Finder → **⌘K** → `https://<phone-ip>:8443`.
 - **Bonjour:** the drive isn't announced over Bonjour, so you connect with ⌘K.
 - **Activity log:** kept for the current session only, not saved.
 - **Switching read-only / read-write** takes effect after reconnecting in Finder.
-- **Certificate warning:** the certificate is issued for `mobilevault.local` rather
+- **Certificate warning:** the certificate is issued for `bluvault.local` rather
   than the phone's changing IP, so Finder warns on connect until you trust it.
 
 ## Folders, copying and video

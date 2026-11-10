@@ -1,13 +1,13 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobilevault/features/lock/data/biometric_unlock.dart';
-import 'package:mobilevault/features/lock/data/key_repository.dart';
-import 'package:mobilevault/features/lock/logic/lock_cubit.dart';
-import 'package:mobilevault/features/lock/logic/lock_state.dart';
-import 'package:mobilevault/features/settings/data/settings_repository.dart';
-import 'package:mobilevault/utils/crypto_service.dart';
-import 'package:mobilevault/utils/vault_storage.dart';
+import 'package:bluvault/features/lock/data/biometric_unlock.dart';
+import 'package:bluvault/features/lock/data/key_repository.dart';
+import 'package:bluvault/features/lock/logic/lock_cubit.dart';
+import 'package:bluvault/features/lock/logic/lock_state.dart';
+import 'package:bluvault/features/settings/data/settings_repository.dart';
+import 'package:bluvault/utils/crypto_service.dart';
+import 'package:bluvault/utils/vault_storage.dart';
 
 import '../../helpers/fakes.dart';
 

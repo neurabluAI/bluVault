@@ -3,13 +3,13 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobilevault/features/lock/data/vault_session.dart';
-import 'package:mobilevault/features/vault/data/thumbnail_generator.dart';
-import 'package:mobilevault/features/vault/data/vault_repository.dart';
-import 'package:mobilevault/features/vault/logic/vault_cubit.dart';
-import 'package:mobilevault/features/vault/ui/photo_viewer_screen.dart';
-import 'package:mobilevault/l10n/generated/app_localizations.dart';
-import 'package:mobilevault/utils/crypto_service.dart';
+import 'package:bluvault/features/lock/data/vault_session.dart';
+import 'package:bluvault/features/vault/data/thumbnail_generator.dart';
+import 'package:bluvault/features/vault/data/vault_repository.dart';
+import 'package:bluvault/features/vault/logic/vault_cubit.dart';
+import 'package:bluvault/features/vault/ui/photo_viewer_screen.dart';
+import 'package:bluvault/l10n/generated/app_localizations.dart';
+import 'package:bluvault/utils/crypto_service.dart';
 
 import '../../helpers/fakes.dart';
 

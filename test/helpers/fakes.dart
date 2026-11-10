@@ -1,11 +1,11 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:mobilevault/features/lock/data/biometric_unlock.dart';
+import 'package:bluvault/features/lock/data/biometric_unlock.dart';
 
-import 'package:mobilevault/utils/crypto_service.dart';
-import 'package:mobilevault/utils/secure_store.dart';
-import 'package:mobilevault/utils/vault_storage.dart';
+import 'package:bluvault/utils/crypto_service.dart';
+import 'package:bluvault/utils/secure_store.dart';
+import 'package:bluvault/utils/vault_storage.dart';
 
 /// Argon2id parameters small enough for fast tests.
 const KdfParams fastKdf = KdfParams(
@@ -34,7 +34,7 @@ class InMemorySecureStore implements SecureStore {
 
 /// Creates vault storage in a fresh temp directory, deleted after the test.
 Future<VaultStorage> tempStorage() async {
-  final dir = await Directory.systemTemp.createTemp('mobilevault_test');
+  final dir = await Directory.systemTemp.createTemp('bluvault_test');
   addTearDownDir(dir);
   final storage = VaultStorage(Directory('${dir.path}/vault'));
   await storage.wipe();

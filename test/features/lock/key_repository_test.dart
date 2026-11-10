@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobilevault/features/lock/data/key_repository.dart';
-import 'package:mobilevault/utils/crypto_service.dart';
+import 'package:bluvault/features/lock/data/key_repository.dart';
+import 'package:bluvault/utils/crypto_service.dart';
 
 import '../../helpers/fakes.dart';
 

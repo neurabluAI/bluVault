@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobilevault/features/lock/logic/pin_rules.dart';
+import 'package:bluvault/features/lock/logic/pin_rules.dart';
 
 void main() {
   test('accepts a normal 6-digit PIN', () {

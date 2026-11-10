@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobilevault/features/lock/logic/lockout_policy.dart';
+import 'package:bluvault/features/lock/logic/lockout_policy.dart';
 
 void main() {
   test('first three wrong PINs have no delay', () {

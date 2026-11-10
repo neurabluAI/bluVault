@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobilevault/features/settings/data/settings_repository.dart';
+import 'package:bluvault/features/settings/data/settings_repository.dart';
 
 import '../../helpers/fakes.dart';
 

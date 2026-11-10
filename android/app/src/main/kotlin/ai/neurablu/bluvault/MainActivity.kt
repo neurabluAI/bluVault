@@ -1,4 +1,4 @@
-package dev.mobilevault.mobilevault
+package ai.neurablu.bluvault
 
 import android.os.Bundle
 import android.view.WindowManager

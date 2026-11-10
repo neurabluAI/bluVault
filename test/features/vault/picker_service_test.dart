@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobilevault/features/vault/data/picker_service.dart';
+import 'package:bluvault/features/vault/data/picker_service.dart';
 
 void main() {
   const roots = ['/data/app/cache', '/data/app/tmp/'];

@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobilevault/features/lock/data/vault_session.dart';
+import 'package:bluvault/features/lock/data/vault_session.dart';
 
 void main() {
   test('useKey gives a copy of the key and wipes the copy', () async {

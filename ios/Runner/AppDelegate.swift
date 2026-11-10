@@ -16,10 +16,10 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
-    guard let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "MobileVaultPrivacy")
+    guard let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BluVaultPrivacy")
     else { return }
     let channel = FlutterMethodChannel(
-      name: "mobilevault/privacy", binaryMessenger: registrar.messenger())
+      name: "bluvault/privacy", binaryMessenger: registrar.messenger())
     channel.setMethodCallHandler { call, result in
       switch call.method {
       case "excludeFromBackup":

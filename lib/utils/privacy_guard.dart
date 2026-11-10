@@ -17,7 +17,7 @@ import 'package:flutter/services.dart';
 class PrivacyGuard {
   PrivacyGuard._();
 
-  static const MethodChannel _channel = MethodChannel('mobilevault/privacy');
+  static const MethodChannel _channel = MethodChannel('bluvault/privacy');
   static final StreamController<void> _screenshots =
       StreamController<void>.broadcast();
   static bool _listening = false;

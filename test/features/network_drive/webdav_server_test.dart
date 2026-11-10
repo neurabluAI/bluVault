@@ -2,15 +2,15 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobilevault/features/lock/data/vault_session.dart';
-import 'package:mobilevault/features/network_drive/data/tls_identity.dart';
-import 'package:mobilevault/features/network_drive/webdav/vault_drive.dart';
-import 'package:mobilevault/features/network_drive/webdav/webdav_server.dart';
-import 'package:mobilevault/features/vault/data/file_item.dart';
-import 'package:mobilevault/features/vault/data/vault_item.dart';
-import 'package:mobilevault/features/vault/data/vault_repository.dart';
-import 'package:mobilevault/features/vault/logic/vault_cubit.dart';
-import 'package:mobilevault/utils/crypto_service.dart';
+import 'package:bluvault/features/lock/data/vault_session.dart';
+import 'package:bluvault/features/network_drive/data/tls_identity.dart';
+import 'package:bluvault/features/network_drive/webdav/vault_drive.dart';
+import 'package:bluvault/features/network_drive/webdav/webdav_server.dart';
+import 'package:bluvault/features/vault/data/file_item.dart';
+import 'package:bluvault/features/vault/data/vault_item.dart';
+import 'package:bluvault/features/vault/data/vault_repository.dart';
+import 'package:bluvault/features/vault/logic/vault_cubit.dart';
+import 'package:bluvault/utils/crypto_service.dart';
 
 import '../../helpers/fakes.dart';
 

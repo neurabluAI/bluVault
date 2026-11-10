@@ -3,15 +3,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'dart:io';
 
-import 'package:mobilevault/app.dart';
-import 'package:mobilevault/features/lock/data/biometric_unlock.dart';
-import 'package:mobilevault/features/vault/data/file_item.dart';
-import 'package:mobilevault/features/vault/data/picker_service.dart';
-import 'package:mobilevault/features/vault/ui/file_viewer_screen.dart';
-import 'package:mobilevault/features/lock/ui/setup_pin_screen.dart';
-import 'package:mobilevault/features/lock/ui/unlock_screen.dart';
-import 'package:mobilevault/features/vault/ui/vault_home_screen.dart';
-import 'package:mobilevault/utils/crypto_service.dart';
+import 'package:bluvault/app.dart';
+import 'package:bluvault/features/lock/data/biometric_unlock.dart';
+import 'package:bluvault/features/vault/data/file_item.dart';
+import 'package:bluvault/features/vault/data/picker_service.dart';
+import 'package:bluvault/features/vault/ui/file_viewer_screen.dart';
+import 'package:bluvault/features/lock/ui/setup_pin_screen.dart';
+import 'package:bluvault/features/lock/ui/unlock_screen.dart';
+import 'package:bluvault/features/vault/ui/vault_home_screen.dart';
+import 'package:bluvault/utils/crypto_service.dart';
 
 import 'helpers/fakes.dart';
 

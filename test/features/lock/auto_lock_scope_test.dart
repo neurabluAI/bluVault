@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobilevault/features/lock/ui/widgets/auto_lock_scope.dart';
+import 'package:bluvault/features/lock/ui/widgets/auto_lock_scope.dart';
 
 void main() {
   late int locks;
