@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'bluVault'**
+  /// **'BluVault'**
   String get appTitle;
 
   /// No description provided for @setupTitle.
@@ -773,7 +773,7 @@ abstract class AppLocalizations {
   /// No description provided for @biometricPromptTitle.
   ///
   /// In en, this message translates to:
-  /// **'Unlock bluVault'**
+  /// **'Unlock BluVault'**
   String get biometricPromptTitle;
 
   /// No description provided for @biometricPromptCancel.

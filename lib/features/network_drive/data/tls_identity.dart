@@ -81,7 +81,7 @@ class TlsIdentityStore {
   final privateKey = pair.privateKey as RSAPrivateKey;
   final publicKey = pair.publicKey as RSAPublicKey;
   final csr = X509Utils.generateRsaCsrPem(
-    {'CN': 'bluVault', 'O': 'neurablu'},
+    {'CN': 'BluVault', 'O': 'neurablu'},
     privateKey,
     publicKey,
     san: ['bluvault.local'],

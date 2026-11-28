@@ -2,7 +2,7 @@
     <!-- Network drive: the app runs a WebDAV server on the local Wi-Fi. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <application
-        android:label="bluVault"
+        android:label="BluVault"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"

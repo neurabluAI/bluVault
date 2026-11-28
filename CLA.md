@@ -1,17 +1,17 @@
-# bluVault Individual Contributor License Agreement
+# BluVault Individual Contributor License Agreement
 
 > **Draft – to be reviewed by a lawyer before the repository is made public.**
 
-Thank you for contributing to bluVault. This agreement makes clear what
+Thank you for contributing to BluVault. This agreement makes clear what
 rights you grant NEURABLU AI S.L. ("**neurablu**", "**we**") for your
 contributions. **You keep the copyright to your contributions.**
 
 By signing (commenting on your pull request as the CLA bot asks), you accept
 the following terms for all your present and future contributions to
-bluVault.
+BluVault.
 
 1. **Definitions.** "**Contribution**" means any work (code, documentation,
-   assets or other material) that you submit to the bluVault repositories,
+   assets or other material) that you submit to the BluVault repositories,
    for example as a pull request, patch or issue attachment.
 
 2. **Copyright license.** You grant neurablu and recipients of software
@@ -28,11 +28,11 @@ bluVault.
    charge, royalty-free, irrevocable patent license to make, have made, use,
    sell, offer to sell, import and otherwise transfer your Contributions,
    for patent claims you can license that are necessarily infringed by your
-   Contribution alone or by its combination with bluVault.
+   Contribution alone or by its combination with BluVault.
 
-4. **Open source commitment.** neurablu will keep publishing the bluVault
+4. **Open source commitment.** neurablu will keep publishing the BluVault
    source code, including your Contributions, under the GNU General Public
-   License v3 (or a later version) for as long as it distributes bluVault.
+   License v3 (or a later version) for as long as it distributes BluVault.
 
 5. **Your representations.** You confirm that:
    - each Contribution is your original work, or you have the right to submit

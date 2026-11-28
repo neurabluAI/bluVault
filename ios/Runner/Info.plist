@@ -16,7 +16,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Take photos that go straight into your encrypted vault, not into your photo library.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Unlock your bluVault with Face ID.</string>
+	<string>Unlock your BluVault with Face ID.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Lets your computer open the vault as a network drive over your Wi-Fi.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
@@ -26,7 +26,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>bluVault</string>
+	<string>BluVault</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -34,7 +34,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>bluVault</string>
+	<string>BluVault</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

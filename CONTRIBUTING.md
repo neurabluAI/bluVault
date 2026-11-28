@@ -1,6 +1,6 @@
-# Contributing to bluVault
+# Contributing to BluVault
 
-Thanks for helping make bluVault better!
+Thanks for helping make BluVault better!
 
 ## Before you start
 
@@ -40,6 +40,6 @@ See [README.md](README.md) for the architecture and
 ## License
 
 By contributing, you agree that your contributions are licensed as described
-in the [CLA](CLA.md) and published under the [GPLv3](LICENSE). The bluVault
+in the [CLA](CLA.md) and published under the [GPLv3](LICENSE). The BluVault
 name and icon are not covered by the license — see
 [TRADEMARKS.md](TRADEMARKS.md).

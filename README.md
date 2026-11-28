@@ -1,4 +1,4 @@
-# bluVault
+# BluVault
 
 A Flutter app (iOS + Android) whose data is only visible inside the app.
 See [CONCEPT.md](CONCEPT.md) for the full concept.
@@ -179,13 +179,13 @@ and `lib/utils` (crypto, secure store, vault storage, privacy guard).
 
 ## License
 
-bluVault is free software: you can redistribute it and/or modify it under the
+BluVault is free software: you can redistribute it and/or modify it under the
 terms of the **GNU General Public License v3** (see [LICENSE](LICENSE)).
 
 - The App Store version is published by NEURABLU AI S.L., the copyright
   holder. Buying it supports development; building the app yourself from this
   source is always possible.
-- The **bluVault name and icon are not covered by the license**
+- The **BluVault name and icon are not covered by the license**
   (see [TRADEMARKS.md](TRADEMARKS.md)).
 - Contributions require signing the [CLA](CLA.md) (see
   [CONTRIBUTING.md](CONTRIBUTING.md)).

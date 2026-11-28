@@ -1,6 +1,6 @@
 # Security policy
 
-bluVault exists to keep data safe, so security reports are our highest
+BluVault exists to keep data safe, so security reports are our highest
 priority.
 
 ## Reporting a vulnerability

@@ -10,7 +10,7 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
-  String get appTitle => 'bluVault';
+  String get appTitle => 'BluVault';
 
   @override
   String get setupTitle => 'Wähle eine 6-stellige PIN';
@@ -434,7 +434,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get biometricUseOther => 'Biometrie verwenden';
 
   @override
-  String get biometricPromptTitle => 'bluVault entsperren';
+  String get biometricPromptTitle => 'BluVault entsperren';
 
   @override
   String get biometricPromptCancel => 'PIN verwenden';

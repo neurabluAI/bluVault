@@ -1,6 +1,6 @@
 {
   "@@locale": "de",
-  "appTitle": "bluVault",
+  "appTitle": "BluVault",
   "setupTitle": "Wähle eine 6-stellige PIN",
   "setupConfirmTitle": "Gib deine PIN noch einmal ein",
   "setupMismatch": "Die PINs stimmen nicht überein. Versuch es noch einmal.",
@@ -112,7 +112,7 @@
   "biometricUseFace": "Face ID verwenden",
   "biometricUseFingerprint": "Fingerabdruck verwenden",
   "biometricUseOther": "Biometrie verwenden",
-  "biometricPromptTitle": "bluVault entsperren",
+  "biometricPromptTitle": "BluVault entsperren",
   "biometricPromptCancel": "PIN verwenden",
   "biometricInvalidated": "Face ID oder Fingerabdrücke wurden auf diesem Gerät geändert. Entsperre mit deiner PIN und schalte das biometrische Entsperren in den Einstellungen wieder ein.",
   "settingsBiometricFace": "Mit Face ID entsperren",

@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "bluVault",
+  "appTitle": "BluVault",
   "setupTitle": "Choose a 6-digit PIN",
   "setupConfirmTitle": "Enter your PIN again",
   "setupMismatch": "The PINs don't match. Try again.",
@@ -185,7 +185,7 @@
   "biometricUseFace": "Use Face ID",
   "biometricUseFingerprint": "Use fingerprint",
   "biometricUseOther": "Use biometrics",
-  "biometricPromptTitle": "Unlock bluVault",
+  "biometricPromptTitle": "Unlock BluVault",
   "biometricPromptCancel": "Use PIN",
   "biometricInvalidated": "Face ID or fingerprints changed on this device. Unlock with your PIN and turn biometric unlock on again in Settings.",
   "settingsBiometricFace": "Unlock with Face ID",
