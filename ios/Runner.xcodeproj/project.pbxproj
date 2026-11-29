@@ -161,6 +161,7 @@
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
+				3B4C42753EAAE9B3863824DC /* Generate PDFium dSYM */,
 			);
 			buildRules = (
 			);
@@ -269,6 +270,21 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
+		};
+		3B4C42753EAAE9B3863824DC /* Generate PDFium dSYM */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Generate PDFium dSYM";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# PDFium (pdfrx) is a precompiled framework shipped without a dSYM. Generate one\n# with the matching UUID so App Store Connect symbol upload does not warn.\nBIN=\"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/PDFium.framework/PDFium\"\nif [ \"${CONFIGURATION}\" = \"Release\" ] && [ -f \"$BIN\" ] && [ -n \"${DWARF_DSYM_FOLDER_PATH}\" ]; then\n  xcrun dsymutil \"$BIN\" -o \"${DWARF_DSYM_FOLDER_PATH}/PDFium.framework.dSYM\" >/dev/null 2>&1 || true\nfi\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
