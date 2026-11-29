@@ -2,6 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../../../design/bv_colors.dart';
+import '../../../design/bv_icons.dart';
+import '../../../design/bv_text.dart';
+import '../../../design/widgets/bv_app_icon.dart';
+import '../../../design/widgets/bv_banner.dart';
+import '../../../design/widgets/bv_dialog.dart';
+import '../../../design/widgets/bv_nav_bar.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../lock/ui/widgets/auto_lock_scope.dart';
 import '../../settings/data/settings_repository.dart';
@@ -45,22 +52,12 @@ class _NetworkDriveScreenState extends State<NetworkDriveScreen> {
     if (!await settings.driveWarningSeen()) {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context);
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(l10n.driveWarningTitle),
-          content: Text(l10n.driveWarningBody),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(l10n.cancel),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(l10n.driveContinue),
-            ),
-          ],
-        ),
+      final ok = await showBvConfirm(
+        context,
+        title: l10n.driveWarningTitle,
+        body: l10n.driveWarningBody,
+        actionLabel: l10n.driveContinue,
+        destructive: false,
       );
       if (ok != true) return;
       await settings.setDriveWarningSeen();
@@ -80,7 +77,7 @@ class _NetworkDriveScreenState extends State<NetworkDriveScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
+    final c = context.bv;
     return BlocConsumer<NetworkDriveCubit, NetworkDriveState>(
       listener: (context, state) {
         _setWakelock(on: state is DriveSharing);
@@ -88,14 +85,36 @@ class _NetworkDriveScreenState extends State<NetworkDriveScreen> {
         if (state is DriveSharing) AutoLockScope.reportActivity(context);
       },
       builder: (context, state) => Scaffold(
-        appBar: AppBar(title: Text(l10n.driveTitle)),
-        floatingActionButton: state is DriveSharing
-            ? FloatingActionButton.extended(
-                onPressed: _drive.stop,
-                icon: const Icon(Icons.stop_circle_outlined),
-                label: Text(l10n.driveStop),
-              )
-            : null,
+        appBar: BvNavBar(
+          title: l10n.driveTitle,
+          actions: [
+            if (state is DriveSharing)
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: c.success,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      l10n.driveSharingStatus,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: c.text,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
         body: switch (state) {
           DriveSharing() => SharingView(state: state),
           DriveStarting() => Center(
@@ -104,48 +123,79 @@ class _NetworkDriveScreenState extends State<NetworkDriveScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const CircularProgressIndicator(),
-                  const SizedBox(height: 16),
-                  Text(l10n.driveStarting, textAlign: TextAlign.center),
+                  SizedBox.square(
+                    dimension: 30,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 3,
+                      color: c.secure,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Text(
+                    l10n.driveStartingTitle,
+                    textAlign: TextAlign.center,
+                    style: BvText.rowTitle(context).copyWith(fontSize: 18),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.driveStartingHint,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 14, color: c.muted),
+                  ),
                 ],
               ),
             ),
           ),
-          DriveOff(:final reason) => ListView(
-            padding: const EdgeInsets.all(24),
+          DriveOff(:final reason) => Column(
             children: [
-              Icon(
-                Icons.lan_outlined,
-                size: 56,
-                color: theme.colorScheme.primary,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                l10n.driveIntroTitle,
-                style: theme.textTheme.titleLarge,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 12),
-              Text(l10n.driveIntroBody, textAlign: TextAlign.center),
-              const SizedBox(height: 12),
-              Text(
-                l10n.driveWarningBody,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall,
-              ),
-              if (_stopMessage(l10n, reason) case final message?) ...[
-                const SizedBox(height: 16),
-                Text(
-                  message,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: theme.colorScheme.error),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
+                  children: [
+                    const _DriveIllustration(),
+                    const SizedBox(height: 22),
+                    Text(
+                      l10n.driveIntroTitle,
+                      textAlign: TextAlign.center,
+                      style: BvText.title(context, weight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 10),
+                    Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 330),
+                        child: Text(
+                          l10n.driveIntroBody,
+                          textAlign: TextAlign.center,
+                          style: BvText.callout(context, color: c.muted),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    BvBanner(
+                      kind: BvBannerKind.info,
+                      text: l10n.driveIntroPrivacy,
+                    ),
+                    if (_stopMessage(l10n, reason) case final message?) ...[
+                      const SizedBox(height: 12),
+                      BvBanner(
+                        kind: BvBannerKind.error,
+                        outlined: true,
+                        text: message,
+                      ),
+                    ],
+                  ],
                 ),
-              ],
-              const SizedBox(height: 24),
-              FilledButton.icon(
-                onPressed: _start,
-                icon: const Icon(Icons.play_arrow),
-                label: Text(l10n.driveStart),
+              ),
+              SafeArea(
+                top: false,
+                minimum: const EdgeInsets.only(bottom: 12),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                  child: FilledButton(
+                    onPressed: _start,
+                    child: Text(l10n.driveStart),
+                  ),
+                ),
               ),
             ],
           ),
@@ -153,4 +203,58 @@ class _NetworkDriveScreenState extends State<NetworkDriveScreen> {
       ),
     );
   }
+}
+
+/// App icon — dashed cyan line — computer tile.
+class _DriveIllustration extends StatelessWidget {
+  const _DriveIllustration();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.bv;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const BvAppIcon(size: 76),
+        SizedBox(
+          width: 54,
+          child: CustomPaint(
+            size: const Size(54, 2),
+            painter: _DashPainter(c.secure),
+          ),
+        ),
+        Container(
+          width: 96,
+          height: 66,
+          decoration: BoxDecoration(
+            color: c.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: c.border),
+          ),
+          alignment: Alignment.center,
+          child: BvIcon(BvIcons.drive, size: 34, color: c.primaryText),
+        ),
+      ],
+    );
+  }
+}
+
+class _DashPainter extends CustomPainter {
+  _DashPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    for (var x = 3.0; x < size.width - 2; x += 8) {
+      canvas.drawLine(Offset(x, 1), Offset(x + 3, 1), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashPainter old) => old.color != color;
 }
