@@ -1,13 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../../design/bv_colors.dart';
+import '../../../design/bv_icons.dart';
+import '../../../design/bv_text.dart';
+import '../../../design/widgets/bv_dialog.dart';
+import '../../../design/widgets/bv_group.dart';
+import '../../../design/widgets/bv_nav_bar.dart';
+import '../../../design/widgets/bv_rows.dart';
+import '../../../design/widgets/bv_segmented.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../lock/logic/lock_cubit.dart';
 import '../data/settings_repository.dart';
 import '../logic/settings_cubit.dart';
 import 'widgets/biometric_setting_tile.dart';
 
-/// Auto-lock, brute-force protection and vault deletion.
+/// Locking, security, about, and deleting the vault.
 class SettingsScreen extends StatelessWidget {
   /// Creates the screen.
   const SettingsScreen({super.key});
@@ -16,83 +25,135 @@ class SettingsScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final lock = context.read<LockCubit>();
     final settings = context.read<SettingsCubit>();
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.settingsDeleteVault),
-        content: Text(l10n.settingsDeleteVaultConfirm),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.delete),
-          ),
-        ],
-      ),
+    final confirmed = await showBvConfirm(
+      context,
+      title: l10n.settingsDeleteVault,
+      body: l10n.settingsDeleteVaultConfirm,
+      actionLabel: l10n.delete,
     );
-    if (confirmed != true) return;
+    if (!confirmed) return;
     await lock.wipe();
     await settings.load();
+  }
+
+  static Uri _privacyUrl(BuildContext context) {
+    final lang = Localizations.localeOf(context).languageCode == 'de'
+        ? 'de'
+        : 'en';
+    return Uri.parse('https://neurablu.ai/$lang/products/bluvault/privacy/');
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
+    final c = context.bv;
+    final chevron = BvIcon(BvIcons.chevron, size: 18, color: c.muted);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.settingsTitle)),
+      appBar: BvNavBar(title: l10n.settingsTitle),
       body: BlocBuilder<SettingsCubit, SettingsState>(
         builder: (context, state) => ListView(
+          padding: EdgeInsets.fromLTRB(
+            16,
+            0,
+            16,
+            24 + MediaQuery.paddingOf(context).bottom,
+          ),
           children: [
-            ListTile(
-              title: Text(l10n.settingsAutoLock),
-              subtitle: Text(l10n.settingsAutoLockHint),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: SegmentedButton<int>(
-                segments: [
-                  for (final minutes in SettingsRepository.autoLockChoices)
-                    ButtonSegment(
-                      value: minutes,
-                      label: Text(l10n.settingsAutoLockMinutes(minutes)),
+            BvSectionHeader(l10n.settingsSectionLocking),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: c.surface,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.settingsAutoLock, style: BvText.rowTitle(context)),
+                  const SizedBox(height: 10),
+                  BvSegmented(
+                    trackRadius: 10,
+                    segmentRadius: 7,
+                    labels: [
+                      for (final m in SettingsRepository.autoLockChoices)
+                        l10n.settingsAutoLockMinutes(m),
+                    ],
+                    selected: SettingsRepository.autoLockChoices.indexOf(
+                      state.autoLockTimeout.inMinutes,
                     ),
+                    onSelected: (i) =>
+                        context.read<SettingsCubit>().setAutoLockTimeout(
+                          Duration(
+                            minutes: SettingsRepository.autoLockChoices[i],
+                          ),
+                        ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    l10n.settingsAutoLockHint,
+                    style: BvText.footnote(context),
+                  ),
                 ],
-                selected: {state.autoLockTimeout.inMinutes},
-                onSelectionChanged: (selection) => context
-                    .read<SettingsCubit>()
-                    .setAutoLockTimeout(Duration(minutes: selection.first)),
               ),
             ),
-            const SizedBox(height: 16),
-            const BiometricSettingTile(),
-            SwitchListTile(
-              title: Text(l10n.settingsWipeOnFailures),
-              subtitle: Text(l10n.settingsWipeOnFailuresHint),
-              value: state.wipeOnFailures,
-              onChanged: (enabled) => context
-                  .read<SettingsCubit>()
-                  .setWipeOnFailures(enabled: enabled),
+            const SizedBox(height: 12),
+            BvGroup(
+              children: [
+                BvButtonRow(
+                  icon: BvIcons.lock,
+                  label: l10n.lockNow,
+                  onTap: context.read<LockCubit>().lock,
+                ),
+              ],
             ),
-            const Divider(),
-            ListTile(
-              leading: const Icon(Icons.lock_outline),
-              title: Text(l10n.lockNow),
-              onTap: context.read<LockCubit>().lock,
+            BvSectionHeader(l10n.settingsSectionSecurity),
+            const SecuritySettingsGroup(),
+            BvSectionHeader(l10n.settingsSectionAbout),
+            BvGroup(
+              children: [
+                BvButtonRow(
+                  icon: BvIcons.shield,
+                  label: l10n.settingsPro,
+                  onTap: null,
+                  trailing: BvPill(l10n.settingsLater),
+                ),
+                BvButtonRow(
+                  icon: BvIcons.file,
+                  label: l10n.settingsOpenSource,
+                  trailing: chevron,
+                  onTap: () => showLicensePage(
+                    context: context,
+                    applicationName: l10n.appTitle,
+                    applicationLegalese: 'GPLv3 · © 2026 NEURABLU AI S.L.',
+                  ),
+                ),
+                BvButtonRow(
+                  icon: BvIcons.info,
+                  label: l10n.settingsPrivacyPolicy,
+                  trailing: chevron,
+                  onTap: () => launchUrl(
+                    _privacyUrl(context),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                ),
+              ],
             ),
-            ListTile(
-              leading: Icon(
-                Icons.delete_forever_outlined,
-                color: theme.colorScheme.error,
-              ),
-              title: Text(
-                l10n.settingsDeleteVault,
-                style: TextStyle(color: theme.colorScheme.error),
-              ),
-              onTap: () => _confirmDeleteVault(context),
+            const SizedBox(height: 24),
+            BvGroup(
+              children: [
+                BvButtonRow(
+                  icon: BvIcons.trash,
+                  label: l10n.settingsDeleteVault,
+                  destructive: true,
+                  onTap: () => _confirmDeleteVault(context),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            Text(
+              l10n.settingsMadeBy,
+              textAlign: TextAlign.center,
+              style: BvText.footnote(context).copyWith(fontSize: 12.5),
             ),
           ],
         ),

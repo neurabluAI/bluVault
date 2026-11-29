@@ -1,22 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../design/widgets/bv_group.dart';
+import '../../../../design/widgets/bv_rows.dart';
+import '../../../../design/widgets/bv_toast.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../lock/data/biometric_unlock.dart';
 import '../../../lock/logic/lock_cubit.dart';
 import '../../../lock/ui/widgets/biometric_labels.dart';
+import '../../logic/settings_cubit.dart';
 
-/// "Unlock with Face ID / fingerprint" switch. Hidden when the device has
-/// no enrolled biometrics.
-class BiometricSettingTile extends StatefulWidget {
-  /// Creates the tile.
-  const BiometricSettingTile({super.key});
+/// The "Security" card: Face ID / fingerprint unlock (only on devices with
+/// enrolled biometrics) and "Delete vault after 10 wrong PINs".
+class SecuritySettingsGroup extends StatefulWidget {
+  /// Creates the card.
+  const SecuritySettingsGroup({super.key});
 
   @override
-  State<BiometricSettingTile> createState() => _BiometricSettingTileState();
+  State<SecuritySettingsGroup> createState() => _SecuritySettingsGroupState();
 }
 
-class _BiometricSettingTileState extends State<BiometricSettingTile> {
+class _SecuritySettingsGroupState extends State<SecuritySettingsGroup> {
   BiometricKind _kind = BiometricKind.none;
   bool _enabled = false;
   bool _busy = false;
@@ -51,21 +55,32 @@ class _BiometricSettingTileState extends State<BiometricSettingTile> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (!ok && enabled) {
-      messenger.showSnackBar(SnackBar(content: Text(failed)));
+      showBvToastOn(messenger, failed, kind: BvToastKind.warning);
     }
     await _load();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_kind == BiometricKind.none) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
-    return SwitchListTile(
-      secondary: Icon(biometricIcon(_kind)),
-      title: Text(biometricSettingLabel(l10n, _kind)),
-      subtitle: Text(l10n.settingsBiometricHint),
-      value: _enabled,
-      onChanged: _busy ? null : _toggle,
+    final wipe = context.select((SettingsCubit c) => c.state.wipeOnFailures);
+    return BvGroup(
+      children: [
+        if (_kind != BiometricKind.none)
+          BvSwitchRow(
+            title: biometricSettingLabel(l10n, _kind),
+            subtitle: l10n.settingsBiometricHint,
+            value: _enabled,
+            onChanged: _busy ? null : _toggle,
+          ),
+        BvSwitchRow(
+          title: l10n.settingsWipeOnFailures,
+          subtitle: l10n.settingsWipeOnFailuresHint,
+          value: wipe,
+          onChanged: (enabled) =>
+              context.read<SettingsCubit>().setWipeOnFailures(enabled: enabled),
+        ),
+      ],
     );
   }
 }
