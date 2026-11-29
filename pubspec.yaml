@@ -1,7 +1,7 @@
 name: bluvault
 description: "BluVault – encrypted notes, photos and files that stay on your phone."
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: ^3.13.1

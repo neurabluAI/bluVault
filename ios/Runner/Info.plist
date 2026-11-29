@@ -5,6 +5,10 @@
 	<!-- The vault is never exposed to the Files app or iTunes file sharing. -->
 	<key>UIFileSharingEnabled</key>
 	<false/>
+	<!-- Export compliance: only standard encryption (AES-GCM, TLS) to protect
+	     the user's own data, which is exempt. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<false/>
 	<!-- The in-app video player streams decrypted videos from 127.0.0.1. -->
