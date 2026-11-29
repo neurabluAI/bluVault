@@ -28,10 +28,14 @@ Future<void> settleReal(WidgetTester tester, {Finder? until}) async {
 }
 
 Future<void> enterPin(WidgetTester tester, String pin, {Finder? until}) async {
+  // Let a previous wrong-PIN shake finish (it clears the dots).
+  await tester.pump(const Duration(milliseconds: 500));
   for (final digit in pin.split('')) {
-    await tester.tap(find.widgetWithText(FilledButton, digit));
+    await tester.tap(find.text(digit));
     await tester.pump();
   }
+  // The 6th digit submits after ~200 ms.
+  await tester.pump(const Duration(milliseconds: 250));
   await settleReal(tester, until: until);
 }
 

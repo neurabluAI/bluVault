@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../design/bv_colors.dart';
+import '../../../design/bv_icons.dart';
+import '../../../design/widgets/bv_banner.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/biometric_unlock.dart';
 import '../logic/lock_cubit.dart';
@@ -79,82 +82,62 @@ class _UnlockScreenState extends State<UnlockScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
+    final c = context.bv;
 
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: BlocBuilder<LockCubit, VaultLockState>(
-              builder: (context, state) {
-                if (state is! LockLocked) return const SizedBox.shrink();
-                final remaining = state.lockedUntil?.difference(
-                  DateTime.now().toUtc(),
-                );
-                final lockedOut =
-                    remaining != null && remaining > Duration.zero;
+      body: BlocBuilder<LockCubit, VaultLockState>(
+        builder: (context, state) {
+          if (state is! LockLocked) return const SizedBox.shrink();
+          final remaining = state.lockedUntil?.difference(
+            DateTime.now().toUtc(),
+          );
+          final lockedOut = remaining != null && remaining > Duration.zero;
+          final biometric = state.biometricKind;
 
-                final messages = <String>[
-                  if (lockedOut) l10n.unlockLockedOut(_format(remaining)),
-                  if (!lockedOut && state.lastAttemptFailed)
-                    l10n.unlockWrongPin,
-                  if (state.lastAttemptFailed &&
-                      state.attemptsBeforeWipe != null)
-                    l10n.unlockAttemptsLeft(state.attemptsBeforeWipe!),
-                ];
-                final biometric = state.biometricKind;
+          final String? message;
+          if (state.verifying) {
+            message = l10n.unlockChecking;
+          } else if (lockedOut) {
+            message = l10n.unlockLockedOut(_format(remaining));
+          } else if (state.lastAttemptFailed) {
+            message = [
+              l10n.unlockWrongPin,
+              if (state.attemptsBeforeWipe != null)
+                l10n.unlockAttemptsLeft(state.attemptsBeforeWipe!),
+            ].join(' ');
+          } else {
+            message = null;
+          }
 
-                return Column(
-                  children: [
-                    Icon(
-                      Icons.lock_outline,
-                      size: 48,
-                      color: theme.colorScheme.primary,
+          return PinEntry(
+            title: l10n.unlockTitle,
+            message: message,
+            messageIsError: !state.verifying,
+            notice: state.biometricInvalidated
+                ? BvBanner(
+                    kind: BvBannerKind.notice,
+                    text: l10n.biometricInvalidated,
+                  )
+                : null,
+            enabled: !state.verifying && !lockedOut,
+            // Shake and clear after every wrong PIN.
+            errorSignal: state.failedAttempts,
+            footer: biometric != BiometricKind.none && !lockedOut
+                ? TextButton.icon(
+                    onPressed: state.verifying ? null : _promptBiometrics,
+                    icon: BvIcon(
+                      biometric == BiometricKind.fingerprint
+                          ? BvIcons.fingerprint
+                          : BvIcons.face,
+                      size: 22,
+                      color: c.primaryText,
                     ),
-                    const SizedBox(height: 16),
-                    Text(
-                      state.verifying ? l10n.unlockChecking : l10n.unlockTitle,
-                      style: theme.textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: 8),
-                    if (state.biometricInvalidated)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Text(
-                          l10n.biometricInvalidated,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: theme.colorScheme.error),
-                        ),
-                      ),
-                    SizedBox(
-                      height: 48,
-                      child: Text(
-                        messages.join('\n'),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: theme.colorScheme.error),
-                      ),
-                    ),
-                    PinPad(
-                      // A new key after each attempt clears the dots.
-                      key: ValueKey(state.failedAttempts),
-                      enabled: !state.verifying && !lockedOut,
-                      onCompleted: context.read<LockCubit>().unlock,
-                    ),
-                    if (biometric != BiometricKind.none) ...[
-                      const SizedBox(height: 16),
-                      TextButton.icon(
-                        onPressed: state.verifying ? null : _promptBiometrics,
-                        icon: Icon(biometricIcon(biometric)),
-                        label: Text(biometricUseLabel(l10n, biometric)),
-                      ),
-                    ],
-                  ],
-                );
-              },
-            ),
-          ),
-        ),
+                    label: Text(biometricUseLabel(l10n, biometric)),
+                  )
+                : null,
+            onCompleted: context.read<LockCubit>().unlock,
+          );
+        },
       ),
     );
   }

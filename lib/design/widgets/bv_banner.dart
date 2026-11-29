@@ -17,6 +17,10 @@ enum BvBannerKind {
 
   /// Neutral information.
   info,
+
+  /// Notice card: info icon in the warning colour (e.g. "keep this screen
+  /// open", "previous vault was deleted").
+  notice,
 }
 
 /// Inline banner card (between tabs and content, or notices on screens).
@@ -54,6 +58,7 @@ class BvBanner extends StatelessWidget {
       BvBannerKind.warning => (BvIcons.warn, c.warning),
       BvBannerKind.error => (BvIcons.warn, c.danger),
       BvBannerKind.info => (BvIcons.info, c.secure),
+      BvBannerKind.notice => (BvIcons.info, c.warning),
     };
     return Container(
       margin: margin,

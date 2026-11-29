@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../design/bv_colors.dart';
+import '../../../../design/bv_icons.dart';
+import '../../../../design/widgets/bv_app_icon.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 
 /// Covers the whole app with an opaque screen whenever it isn't in the
@@ -40,26 +43,53 @@ class _PrivacyCoverState extends State<PrivacyCover> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Stack(
-      children: [
-        Positioned.fill(child: widget.child),
-        if (_covered)
-          Positioned.fill(
-            child: ColoredBox(
-              color: colors.surface,
-              child: Center(
-                child: Icon(
-                  Icons.lock_outline,
-                  size: 64,
-                  color: colors.primary,
-                  semanticLabel: AppLocalizations.of(context).privacyCoverLabel,
+  Widget build(BuildContext context) => Stack(
+    children: [
+      Positioned.fill(child: widget.child),
+      if (_covered) const Positioned.fill(child: PrivacyCoverView()),
+    ],
+  );
+}
+
+/// The cover itself: navy gradient, glowing app icon, "Content hidden".
+/// Identical in light and dark mode.
+class PrivacyCoverView extends StatelessWidget {
+  /// Creates the view.
+  const PrivacyCoverView({super.key});
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [BvColors.coverTop, BvColors.coverBottom],
+      ),
+    ),
+    child: Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const BvAppIcon(size: 96, glow: true),
+          const SizedBox(height: 26),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const BvIcon(BvIcons.lock, size: 18, color: BvColors.cyan),
+              const SizedBox(width: 8),
+              Text(
+                AppLocalizations.of(context).privacyCoverLabel,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFFDCE4FA),
+                  decoration: TextDecoration.none,
                 ),
               ),
-            ),
+            ],
           ),
-      ],
-    );
-  }
+        ],
+      ),
+    ),
+  );
 }
