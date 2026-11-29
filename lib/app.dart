@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'design/bv_theme.dart';
 import 'features/lock/data/biometric_unlock.dart';
 import 'features/lock/data/key_repository.dart';
 import 'features/lock/logic/lock_cubit.dart';
@@ -81,14 +82,8 @@ class BluVaultApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          theme: ThemeData(
-            colorSchemeSeed: const Color(0xFF3949AB),
-            brightness: Brightness.light,
-          ),
-          darkTheme: ThemeData(
-            colorSchemeSeed: const Color(0xFF3949AB),
-            brightness: Brightness.dark,
-          ),
+          theme: BvTheme.light(),
+          darkTheme: BvTheme.dark(),
           home: const VaultHomeScreen(),
           // The navigator (`child`) only exists while the vault is unlocked.
           builder: (context, child) => LockGate(child: child!),

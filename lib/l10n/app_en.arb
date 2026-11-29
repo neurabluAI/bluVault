@@ -192,5 +192,52 @@
   "settingsBiometricFingerprint": "Unlock with fingerprint",
   "settingsBiometricOther": "Unlock with biometrics",
   "settingsBiometricHint": "Your PIN always works too. Adding a new face or fingerprint to the device turns this off.",
-  "settingsBiometricFailed": "Biometric unlock couldn't be turned on."
+  "settingsBiometricFailed": "Biometric unlock couldn't be turned on.",
+  "notesEmptyTitle": "No notes yet",
+  "notesEmptyBody": "Tap + to write your first note. It’s encrypted as you type.",
+  "photosEmptyTitle": "No photos yet",
+  "photosEmptyBody": "Tap + to take or add one. Photos you add stay out of your gallery.",
+  "filesEmptyTitle": "No files yet",
+  "filesEmptyBody": "Tap + to import documents. They stay encrypted on this phone.",
+  "addSheetTitle": "Add",
+  "photoDelete": "Delete photo",
+  "videoDelete": "Delete video",
+  "photoDeleteConfirm": "Delete this photo? This can’t be undone.",
+  "videoDeleteConfirm": "Delete this video? This can’t be undone.",
+  "statusSaved": "Saved",
+  "toastMoved": "Moved",
+  "toastDuplicated": "Duplicated",
+  "toastDeleted": "Deleted",
+  "pdfPageOf": "Page {current} / {total}",
+  "@pdfPageOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSectionLocking": "Locking",
+  "settingsSectionSecurity": "Security",
+  "settingsSectionAbout": "About",
+  "settingsPro": "BluVault Pro",
+  "settingsLater": "Later",
+  "settingsOpenSource": "Open source (GPLv3)",
+  "settingsPrivacyPolicy": "Privacy policy",
+  "settingsMadeBy": "Made by neurablu · NEURABLU AI S.L.",
+  "driveStartingTitle": "Preparing the drive…",
+  "driveStartingHint": "The first time takes a few seconds.",
+  "driveIntroPrivacy": "Files you open on the computer become normal files there.",
+  "driveAddress": "Address",
+  "driveOneTimePassword": "One-time password",
+  "driveReadOnly": "Read-only",
+  "driveReadWrite": "Read & write",
+  "driveSharingStatus": "Sharing",
+  "driveActOpened": "opened",
+  "driveActSaved": "saved",
+  "driveActDeleted": "deleted",
+  "driveActMoved": "moved",
+  "driveActRejected": "wrong password"
 }

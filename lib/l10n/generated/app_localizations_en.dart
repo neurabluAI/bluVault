@@ -453,4 +453,121 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsBiometricFailed =>
       'Biometric unlock couldn\'t be turned on.';
+
+  @override
+  String get notesEmptyTitle => 'No notes yet';
+
+  @override
+  String get notesEmptyBody =>
+      'Tap + to write your first note. It’s encrypted as you type.';
+
+  @override
+  String get photosEmptyTitle => 'No photos yet';
+
+  @override
+  String get photosEmptyBody =>
+      'Tap + to take or add one. Photos you add stay out of your gallery.';
+
+  @override
+  String get filesEmptyTitle => 'No files yet';
+
+  @override
+  String get filesEmptyBody =>
+      'Tap + to import documents. They stay encrypted on this phone.';
+
+  @override
+  String get addSheetTitle => 'Add';
+
+  @override
+  String get photoDelete => 'Delete photo';
+
+  @override
+  String get videoDelete => 'Delete video';
+
+  @override
+  String get photoDeleteConfirm => 'Delete this photo? This can’t be undone.';
+
+  @override
+  String get videoDeleteConfirm => 'Delete this video? This can’t be undone.';
+
+  @override
+  String get statusSaved => 'Saved';
+
+  @override
+  String get toastMoved => 'Moved';
+
+  @override
+  String get toastDuplicated => 'Duplicated';
+
+  @override
+  String get toastDeleted => 'Deleted';
+
+  @override
+  String pdfPageOf(int current, int total) {
+    return 'Page $current / $total';
+  }
+
+  @override
+  String get settingsSectionLocking => 'Locking';
+
+  @override
+  String get settingsSectionSecurity => 'Security';
+
+  @override
+  String get settingsSectionAbout => 'About';
+
+  @override
+  String get settingsPro => 'BluVault Pro';
+
+  @override
+  String get settingsLater => 'Later';
+
+  @override
+  String get settingsOpenSource => 'Open source (GPLv3)';
+
+  @override
+  String get settingsPrivacyPolicy => 'Privacy policy';
+
+  @override
+  String get settingsMadeBy => 'Made by neurablu · NEURABLU AI S.L.';
+
+  @override
+  String get driveStartingTitle => 'Preparing the drive…';
+
+  @override
+  String get driveStartingHint => 'The first time takes a few seconds.';
+
+  @override
+  String get driveIntroPrivacy =>
+      'Files you open on the computer become normal files there.';
+
+  @override
+  String get driveAddress => 'Address';
+
+  @override
+  String get driveOneTimePassword => 'One-time password';
+
+  @override
+  String get driveReadOnly => 'Read-only';
+
+  @override
+  String get driveReadWrite => 'Read & write';
+
+  @override
+  String get driveSharingStatus => 'Sharing';
+
+  @override
+  String get driveActOpened => 'opened';
+
+  @override
+  String get driveActSaved => 'saved';
+
+  @override
+  String get driveActDeleted => 'deleted';
+
+  @override
+  String get driveActMoved => 'moved';
+
+  @override
+  String get driveActRejected => 'wrong password';
 }

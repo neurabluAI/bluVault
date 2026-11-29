@@ -459,4 +459,124 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settingsBiometricFailed =>
       'Das biometrische Entsperren konnte nicht eingeschaltet werden.';
+
+  @override
+  String get notesEmptyTitle => 'Noch keine Notizen';
+
+  @override
+  String get notesEmptyBody =>
+      'Tippe auf +, um deine erste Notiz zu schreiben. Sie wird beim Tippen verschlüsselt.';
+
+  @override
+  String get photosEmptyTitle => 'Noch keine Fotos';
+
+  @override
+  String get photosEmptyBody =>
+      'Tippe auf +, um eines aufzunehmen oder hinzuzufügen. Fotos hier landen nicht in deiner Galerie.';
+
+  @override
+  String get filesEmptyTitle => 'Noch keine Dateien';
+
+  @override
+  String get filesEmptyBody =>
+      'Tippe auf +, um Dokumente zu importieren. Sie bleiben verschlüsselt auf diesem Handy.';
+
+  @override
+  String get addSheetTitle => 'Hinzufügen';
+
+  @override
+  String get photoDelete => 'Foto löschen';
+
+  @override
+  String get videoDelete => 'Video löschen';
+
+  @override
+  String get photoDeleteConfirm =>
+      'Dieses Foto löschen? Das kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get videoDeleteConfirm =>
+      'Dieses Video löschen? Das kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get statusSaved => 'Gespeichert';
+
+  @override
+  String get toastMoved => 'Verschoben';
+
+  @override
+  String get toastDuplicated => 'Dupliziert';
+
+  @override
+  String get toastDeleted => 'Gelöscht';
+
+  @override
+  String pdfPageOf(int current, int total) {
+    return 'Seite $current / $total';
+  }
+
+  @override
+  String get settingsSectionLocking => 'Sperren';
+
+  @override
+  String get settingsSectionSecurity => 'Sicherheit';
+
+  @override
+  String get settingsSectionAbout => 'Über';
+
+  @override
+  String get settingsPro => 'BluVault Pro';
+
+  @override
+  String get settingsLater => 'Später';
+
+  @override
+  String get settingsOpenSource => 'Open Source (GPLv3)';
+
+  @override
+  String get settingsPrivacyPolicy => 'Datenschutzerklärung';
+
+  @override
+  String get settingsMadeBy => 'Von neurablu · NEURABLU AI S.L.';
+
+  @override
+  String get driveStartingTitle => 'Das Laufwerk wird vorbereitet…';
+
+  @override
+  String get driveStartingHint =>
+      'Beim ersten Mal dauert das ein paar Sekunden.';
+
+  @override
+  String get driveIntroPrivacy =>
+      'Dateien, die du auf dem Computer öffnest, sind dort normale Dateien.';
+
+  @override
+  String get driveAddress => 'Adresse';
+
+  @override
+  String get driveOneTimePassword => 'Einmal-Passwort';
+
+  @override
+  String get driveReadOnly => 'Nur lesen';
+
+  @override
+  String get driveReadWrite => 'Lesen & schreiben';
+
+  @override
+  String get driveSharingStatus => 'Freigabe aktiv';
+
+  @override
+  String get driveActOpened => 'geöffnet';
+
+  @override
+  String get driveActSaved => 'gespeichert';
+
+  @override
+  String get driveActDeleted => 'gelöscht';
+
+  @override
+  String get driveActMoved => 'verschoben';
+
+  @override
+  String get driveActRejected => 'falsches Passwort';
 }

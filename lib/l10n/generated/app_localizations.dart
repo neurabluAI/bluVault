@@ -817,6 +817,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Biometric unlock couldn\'t be turned on.'**
   String get settingsBiometricFailed;
+
+  /// No description provided for @notesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet'**
+  String get notesEmptyTitle;
+
+  /// No description provided for @notesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + to write your first note. It’s encrypted as you type.'**
+  String get notesEmptyBody;
+
+  /// No description provided for @photosEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No photos yet'**
+  String get photosEmptyTitle;
+
+  /// No description provided for @photosEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + to take or add one. Photos you add stay out of your gallery.'**
+  String get photosEmptyBody;
+
+  /// No description provided for @filesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No files yet'**
+  String get filesEmptyTitle;
+
+  /// No description provided for @filesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + to import documents. They stay encrypted on this phone.'**
+  String get filesEmptyBody;
+
+  /// No description provided for @addSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addSheetTitle;
+
+  /// No description provided for @photoDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete photo'**
+  String get photoDelete;
+
+  /// No description provided for @videoDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete video'**
+  String get videoDelete;
+
+  /// No description provided for @photoDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this photo? This can’t be undone.'**
+  String get photoDeleteConfirm;
+
+  /// No description provided for @videoDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this video? This can’t be undone.'**
+  String get videoDeleteConfirm;
+
+  /// No description provided for @statusSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get statusSaved;
+
+  /// No description provided for @toastMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved'**
+  String get toastMoved;
+
+  /// No description provided for @toastDuplicated.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicated'**
+  String get toastDuplicated;
+
+  /// No description provided for @toastDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get toastDeleted;
+
+  /// No description provided for @pdfPageOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {current} / {total}'**
+  String pdfPageOf(int current, int total);
+
+  /// No description provided for @settingsSectionLocking.
+  ///
+  /// In en, this message translates to:
+  /// **'Locking'**
+  String get settingsSectionLocking;
+
+  /// No description provided for @settingsSectionSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get settingsSectionSecurity;
+
+  /// No description provided for @settingsSectionAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsSectionAbout;
+
+  /// No description provided for @settingsPro.
+  ///
+  /// In en, this message translates to:
+  /// **'BluVault Pro'**
+  String get settingsPro;
+
+  /// No description provided for @settingsLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get settingsLater;
+
+  /// No description provided for @settingsOpenSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Open source (GPLv3)'**
+  String get settingsOpenSource;
+
+  /// No description provided for @settingsPrivacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get settingsPrivacyPolicy;
+
+  /// No description provided for @settingsMadeBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Made by neurablu · NEURABLU AI S.L.'**
+  String get settingsMadeBy;
+
+  /// No description provided for @driveStartingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the drive…'**
+  String get driveStartingTitle;
+
+  /// No description provided for @driveStartingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The first time takes a few seconds.'**
+  String get driveStartingHint;
+
+  /// No description provided for @driveIntroPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Files you open on the computer become normal files there.'**
+  String get driveIntroPrivacy;
+
+  /// No description provided for @driveAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get driveAddress;
+
+  /// No description provided for @driveOneTimePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time password'**
+  String get driveOneTimePassword;
+
+  /// No description provided for @driveReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only'**
+  String get driveReadOnly;
+
+  /// No description provided for @driveReadWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Read & write'**
+  String get driveReadWrite;
+
+  /// No description provided for @driveSharingStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing'**
+  String get driveSharingStatus;
+
+  /// No description provided for @driveActOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'opened'**
+  String get driveActOpened;
+
+  /// No description provided for @driveActSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'saved'**
+  String get driveActSaved;
+
+  /// No description provided for @driveActDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'deleted'**
+  String get driveActDeleted;
+
+  /// No description provided for @driveActMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'moved'**
+  String get driveActMoved;
+
+  /// No description provided for @driveActRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'wrong password'**
+  String get driveActRejected;
 }
 
 class _AppLocalizationsDelegate
