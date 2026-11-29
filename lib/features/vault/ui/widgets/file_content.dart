@@ -7,6 +7,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../design/bv_colors.dart';
+import '../../../../design/bv_layout.dart';
 import '../../../../design/bv_icons.dart';
 import '../../data/file_item.dart';
 import '../../logic/vault_cubit.dart';
@@ -181,7 +182,10 @@ class _FileContentState extends State<FileContent> {
         }
         final c = context.bv;
         return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          padding: BvLayout.horizontal(
+            context,
+            BvLayout.editor,
+          ).copyWith(top: 8, bottom: 24),
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.all(16),

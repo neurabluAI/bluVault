@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../design/bv_colors.dart';
+import '../../../design/bv_layout.dart';
 import '../../../design/bv_icons.dart';
 import '../../../design/bv_text.dart';
 import '../../../design/widgets/bv_dialog.dart';
@@ -50,12 +51,10 @@ class SettingsScreen extends StatelessWidget {
       appBar: BvNavBar(title: l10n.settingsTitle),
       body: BlocBuilder<SettingsCubit, SettingsState>(
         builder: (context, state) => ListView(
-          padding: EdgeInsets.fromLTRB(
-            16,
-            0,
-            16,
-            24 + MediaQuery.paddingOf(context).bottom,
-          ),
+          padding: BvLayout.horizontal(
+            context,
+            BvLayout.readable,
+          ).copyWith(bottom: 24 + MediaQuery.paddingOf(context).bottom),
           children: [
             BvSectionHeader(l10n.settingsSectionLocking),
             Container(

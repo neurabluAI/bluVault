@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../design/bv_colors.dart';
+import '../../../../design/bv_layout.dart';
 import '../../../../design/bv_text.dart';
 import '../../../../design/widgets/bv_banner.dart';
 import '../../../../design/widgets/bv_group.dart';
@@ -61,7 +62,10 @@ class SharingView extends StatelessWidget {
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+            padding: BvLayout.horizontal(
+              context,
+              BvLayout.readable,
+            ).copyWith(top: 4, bottom: 16),
             children: [
               // 1. Credential card
               Container(
@@ -266,7 +270,10 @@ class SharingView extends StatelessWidget {
             top: false,
             minimum: const EdgeInsets.only(bottom: 12),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              padding: BvLayout.horizontal(
+                context,
+                BvLayout.readable,
+              ).copyWith(top: 12),
               child: FilledButton(
                 onPressed: cubit.stop,
                 style: FilledButton.styleFrom(

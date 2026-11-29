@@ -9,6 +9,7 @@ import '../../lock/ui/widgets/auto_lock_scope.dart';
 import '../data/note.dart';
 import '../logic/vault_cubit.dart';
 import '../../../design/bv_colors.dart';
+import '../../../design/bv_layout.dart';
 import '../../../design/bv_icons.dart';
 import '../../../design/bv_text.dart';
 import '../../../design/widgets/bv_action_sheet.dart';
@@ -231,7 +232,11 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
       ),
       body: NoCopyShortcuts(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+          padding: BvLayout.horizontal(
+            context,
+            BvLayout.editor,
+            min: 20,
+          ).copyWith(top: 8),
           child: Column(
             children: [
               TextField(

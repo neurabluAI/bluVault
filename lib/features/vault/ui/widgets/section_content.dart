@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../design/bv_colors.dart';
 import '../../../../design/bv_icons.dart';
+import '../../../../design/bv_layout.dart';
 import '../../../../design/bv_text.dart';
 import '../../../../design/widgets/bv_group.dart';
 import '../../../../design/widgets/bv_icon_tile.dart';
@@ -45,11 +46,12 @@ class SectionContent extends StatelessWidget {
       return EmptyHint(section: section, inFolder: folderId != null);
     }
     final bottom = 92 + MediaQuery.paddingOf(context).bottom;
+    final side = BvLayout.side(context, BvLayout.content);
     return CustomScrollView(
       slivers: [
         if (folders.isNotEmpty)
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            padding: EdgeInsets.fromLTRB(side, 0, side, 12),
             sliver: SliverToBoxAdapter(
               child: BvGroup(
                 children: [
@@ -61,7 +63,7 @@ class SectionContent extends StatelessWidget {
           ),
         if (items.isNotEmpty)
           SliverPadding(
-            padding: EdgeInsets.fromLTRB(16, 0, 16, bottom),
+            padding: EdgeInsets.fromLTRB(side, 0, side, bottom),
             sliver: section == VaultSection.photos
                 ? _PhotoGridSliver(
                     photos: items.cast<FileItem>(),
@@ -161,8 +163,9 @@ class _PhotoGridSliver extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SliverGrid.builder(
-    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-      crossAxisCount: 3,
+    // 3 columns on phones, more on iPad.
+    gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+      maxCrossAxisExtent: 150,
       mainAxisSpacing: 3,
       crossAxisSpacing: 3,
     ),

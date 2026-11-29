@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../../design/bv_colors.dart';
+import '../../../design/bv_layout.dart';
 import '../../../design/bv_icons.dart';
 import '../../../design/bv_text.dart';
 import '../../../design/widgets/bv_app_icon.dart';
@@ -150,7 +151,11 @@ class _NetworkDriveScreenState extends State<NetworkDriveScreen> {
             children: [
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
+                  padding: BvLayout.horizontal(
+                    context,
+                    BvLayout.readable,
+                    min: 24,
+                  ).copyWith(top: 12, bottom: 16),
                   children: [
                     const _DriveIllustration(),
                     const SizedBox(height: 22),
@@ -190,7 +195,10 @@ class _NetworkDriveScreenState extends State<NetworkDriveScreen> {
                 top: false,
                 minimum: const EdgeInsets.only(bottom: 12),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                  padding: BvLayout.horizontal(
+                    context,
+                    BvLayout.readable,
+                  ).copyWith(top: 4, bottom: 4),
                   child: FilledButton(
                     onPressed: _start,
                     child: Text(l10n.driveStart),

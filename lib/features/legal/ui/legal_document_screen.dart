@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../design/bv_colors.dart';
+import '../../../design/bv_layout.dart';
 import '../../../design/bv_icons.dart';
 import '../../../design/bv_text.dart';
 import '../../../design/widgets/bv_nav_bar.dart';
@@ -54,12 +55,11 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
           }
           final blocks = parseLegalMarkdown(text);
           return ListView(
-            padding: EdgeInsets.fromLTRB(
-              20,
-              4,
-              20,
-              24 + MediaQuery.paddingOf(context).bottom,
-            ),
+            padding: BvLayout.horizontal(context, BvLayout.readable, min: 20)
+                .copyWith(
+                  top: 4,
+                  bottom: 24 + MediaQuery.paddingOf(context).bottom,
+                ),
             children: [
               for (final block in blocks) _block(context, block),
               const SizedBox(height: 20),

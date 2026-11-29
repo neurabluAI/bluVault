@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../design/bv_icons.dart';
+import '../../../design/bv_layout.dart';
 import '../../../design/bv_text.dart';
 import '../../../design/widgets/bv_banner.dart';
 import '../../../design/widgets/bv_nav_bar.dart';
@@ -18,7 +19,10 @@ import 'widgets/section_content.dart';
 /// The unlocked vault: large title, Notes · Photos · Files.
 class VaultHomeScreen extends StatefulWidget {
   /// Creates the screen.
-  const VaultHomeScreen({super.key});
+  const VaultHomeScreen({super.key, this.initialSection = VaultSection.notes});
+
+  /// Tab shown first.
+  final VaultSection initialSection;
 
   @override
   State<VaultHomeScreen> createState() => _VaultHomeScreenState();
@@ -26,10 +30,14 @@ class VaultHomeScreen extends StatefulWidget {
 
 class _VaultHomeScreenState extends State<VaultHomeScreen>
     with SingleTickerProviderStateMixin {
-  late final TabController _tabs = TabController(length: 3, vsync: this)
-    ..addListener(() {
-      if (mounted) setState(() {});
-    });
+  late final TabController _tabs =
+      TabController(
+        length: 3,
+        vsync: this,
+        initialIndex: widget.initialSection.index,
+      )..addListener(() {
+        if (mounted) setState(() {});
+      });
 
   /// Counts the user dismissed, so a banner reappears only for new problems.
   int _dismissedUnreadable = 0;
@@ -106,46 +114,55 @@ class _VaultHomeScreenState extends State<VaultHomeScreen>
             ];
             return Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 8, 6),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          l10n.appTitle,
-                          style: BvText.largeTitle(context),
+                BvMaxWidth(
+                  maxWidth: BvLayout.content + 32,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 4, 8, 6),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.appTitle,
+                            style: BvText.largeTitle(context),
+                          ),
                         ),
-                      ),
-                      BvIconButton(
-                        icon: BvIcons.drive,
-                        tooltip: l10n.driveOpen,
-                        onPressed: () => _push(const NetworkDriveScreen()),
-                      ),
-                      BvIconButton(
-                        icon: BvIcons.lock,
-                        tooltip: l10n.lockNow,
-                        onPressed: context.read<LockCubit>().lock,
-                      ),
-                      BvIconButton(
-                        icon: BvIcons.sliders,
-                        tooltip: l10n.settingsTitle,
-                        onPressed: () => _push(const SettingsScreen()),
-                      ),
-                    ],
+                        BvIconButton(
+                          icon: BvIcons.drive,
+                          tooltip: l10n.driveOpen,
+                          onPressed: () => _push(const NetworkDriveScreen()),
+                        ),
+                        BvIconButton(
+                          icon: BvIcons.lock,
+                          tooltip: l10n.lockNow,
+                          onPressed: context.read<LockCubit>().lock,
+                        ),
+                        BvIconButton(
+                          icon: BvIcons.sliders,
+                          tooltip: l10n.settingsTitle,
+                          onPressed: () => _push(const SettingsScreen()),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
-                  child: BvSegmented(
-                    labels: [l10n.tabNotes, l10n.tabPhotos, l10n.tabFiles],
-                    selected: _tabs.index,
-                    onSelected: _tabs.animateTo,
+                BvMaxWidth(
+                  maxWidth: BvLayout.content + 32,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
+                    child: BvSegmented(
+                      labels: [l10n.tabNotes, l10n.tabPhotos, l10n.tabFiles],
+                      selected: _tabs.index,
+                      onSelected: _tabs.animateTo,
+                    ),
                   ),
                 ),
                 for (final banner in banners)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-                    child: banner,
+                  BvMaxWidth(
+                    maxWidth: BvLayout.content + 32,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                      child: banner,
+                    ),
                   ),
                 Expanded(
                   child: state.status == VaultStatus.loading

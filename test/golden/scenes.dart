@@ -193,6 +193,28 @@ final List<Scene> goldenScenes = [
   ),
 ];
 
+/// Scenes checked at iPad size.
+final List<Scene> ipadScenes = [
+  Scene('home', () => _withProviders(child: const VaultHomeScreen())),
+  Scene(
+    'photos',
+    () => _withProviders(
+      child: const VaultHomeScreen(initialSection: VaultSection.photos),
+    ),
+  ),
+  Scene('settings', () => _withProviders(child: const SettingsScreen())),
+  Scene(
+    'sharing',
+    () => _withProviders(drive: _sharing(), child: const NetworkDriveScreen()),
+  ),
+];
+
+/// iPad Pro 13" in portrait and landscape (logical pixels).
+const Size ipadPortrait = Size(1032, 1376);
+
+/// iPad Pro 13" landscape.
+const Size ipadLandscape = Size(1376, 1032);
+
 /// Additional scenes for visual review only.
 final List<Scene> reviewScenes = [
   ...goldenScenes,
