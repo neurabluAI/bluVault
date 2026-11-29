@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../design/bv_colors.dart';
+import '../../../design/widgets/bv_nav_bar.dart';
 
 import '../data/file_item.dart';
 import '../logic/vault_cubit.dart';
 import 'widgets/file_actions_menu.dart';
 import 'widgets/file_content.dart';
-import 'widgets/file_details.dart';
 
 /// Full-screen photo viewer: swipe left and right through all photos in
 /// the order of the photo grid.
@@ -84,57 +87,75 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
     final index = _resolveIndex(photos);
     final current = photos[index];
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(current.name, overflow: TextOverflow.ellipsis),
-            Text(
-              '${index + 1} / ${photos.length}',
-              style: Theme.of(context).textTheme.bodySmall,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: BvColors.viewerBg,
+        appBar: BvNavBar(
+          centerTitle: true,
+          background: BvColors.viewerBar,
+          foreground: Colors.white,
+          titleWidget: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '${index + 1} / ${photos.length}',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
+              ),
+              Text(
+                current.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: BvColors.viewerMuted,
+                  fontSize: 12.5,
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            FileActionsMenu(
+              item: current,
+              closeWhenRemoved: photos.length == 1,
+              color: Colors.white,
             ),
           ],
         ),
-        actions: [
-          FileActionsMenu(item: current, closeWhenRemoved: photos.length == 1),
-        ],
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: PageView.builder(
-              controller: _pages,
-              // Keeps one page on each side built, so neighbours are
-              // decrypted ahead of time.
-              allowImplicitScrolling: true,
-              physics: _zoomed
-                  ? const NeverScrollableScrollPhysics()
-                  : const PageScrollPhysics(),
-              itemCount: photos.length,
-              onPageChanged: (i) => setState(() {
-                _currentId = photos[i].id;
-                _lastIndex = i;
-                _zoomed = false;
-              }),
-              itemBuilder: (context, i) {
-                final photo = photos[i];
-                return FileContent(
-                  key: ValueKey(photo.id),
-                  item: photo,
-                  // Videos pause when swiped away.
-                  active: photo.id == _currentId,
-                  onZoomChanged: (zoomed) {
-                    if (photo.id == _currentId) {
-                      setState(() => _zoomed = zoomed);
-                    }
-                  },
-                );
+        body: PageView.builder(
+          controller: _pages,
+          // Keeps one page on each side built, so neighbours are
+          // decrypted ahead of time.
+          allowImplicitScrolling: true,
+          physics: _zoomed
+              ? const NeverScrollableScrollPhysics()
+              : const PageScrollPhysics(),
+          itemCount: photos.length,
+          onPageChanged: (i) => setState(() {
+            _currentId = photos[i].id;
+            _lastIndex = i;
+            _zoomed = false;
+          }),
+          itemBuilder: (context, i) {
+            final photo = photos[i];
+            return FileContent(
+              key: ValueKey(photo.id),
+              item: photo,
+              onDark: true,
+              // Videos pause when swiped away.
+              active: photo.id == _currentId,
+              onZoomChanged: (zoomed) {
+                if (photo.id == _currentId) {
+                  setState(() => _zoomed = zoomed);
+                }
               },
-            ),
-          ),
-          FileDetails(item: current),
-        ],
+            );
+          },
+        ),
       ),
     );
   }

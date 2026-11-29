@@ -8,7 +8,15 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../lock/ui/widgets/auto_lock_scope.dart';
 import '../data/note.dart';
 import '../logic/vault_cubit.dart';
+import '../../../design/bv_colors.dart';
+import '../../../design/bv_icons.dart';
+import '../../../design/bv_text.dart';
+import '../../../design/widgets/bv_action_sheet.dart';
+import '../../../design/widgets/bv_dialog.dart';
+import '../../../design/widgets/bv_nav_bar.dart';
+import '../../../design/widgets/bv_toast.dart';
 import 'widgets/folder_picker.dart';
+import 'widgets/name_dialog.dart';
 import 'widgets/secure_text_input.dart';
 
 /// Creates or edits a note. Changes are saved automatically.
@@ -56,6 +64,8 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
 
   void _onChanged(String _) {
     AutoLockScope.reportActivity(context);
+    // Hide "Saved" while there are unsaved edits.
+    if (_isSaved != _wasSaved) setState(() {});
     _debounce?.cancel();
     _debounce = Timer(_saveDelay, _flush);
   }
@@ -82,6 +92,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
       );
       _savedTitle = title;
       _savedBody = body;
+      if (mounted) setState(() {});
     } on Object catch (e) {
       // Happens when the vault locked before the save started.
       developer.log('Note not saved', name: 'vault', error: e);
@@ -105,24 +116,13 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
 
   Future<void> _confirmDelete() async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.noteDelete),
-        content: Text(l10n.noteDeleteConfirm),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.delete),
-          ),
-        ],
-      ),
+    final confirmed = await showBvConfirm(
+      context,
+      title: l10n.noteDelete,
+      body: l10n.noteDeleteConfirm,
+      actionLabel: l10n.delete,
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
     _deleted = true;
     _debounce?.cancel();
     await _pendingSave;
@@ -140,46 +140,115 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
     super.dispose();
   }
 
+  Future<void> _duplicate() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    _flush();
+    await _pendingSave;
+    final note = _note;
+    if (note == null) return;
+    await _vault.copyItem(
+      note,
+      folderId: _vault.state.effectiveFolderId(note),
+      name: copyName(
+        note.title.trim().isEmpty ? l10n.untitledNote : note.title,
+        l10n.copySuffix,
+        keepExtension: false,
+      ),
+    );
+    if (messenger != null) {
+      showBvToastOn(messenger, l10n.toastDuplicated, kind: BvToastKind.success);
+    }
+  }
+
+  Future<void> _openMenu() async {
+    final l10n = AppLocalizations.of(context);
+    final action = await showBvActionSheet<int>(
+      context,
+      title: _title.text.trim().isEmpty ? l10n.untitledNote : _title.text,
+      actions: [
+        BvSheetAction(value: 0, icon: BvIcons.move, label: l10n.moveToFolder),
+        BvSheetAction(value: 1, icon: BvIcons.copy, label: l10n.duplicate),
+        BvSheetAction(
+          value: 2,
+          icon: BvIcons.trash,
+          label: l10n.noteDelete,
+          destructive: true,
+        ),
+      ],
+    );
+    switch (action) {
+      case 0:
+        await _move();
+      case 1:
+        await _duplicate();
+      case 2:
+        await _confirmDelete();
+    }
+  }
+
+  bool get _isSaved =>
+      _note != null && _title.text == _savedTitle && _body.text == _savedBody;
+
+  bool _wasSaved = false;
+
+  InputDecoration _plain(String hint) => InputDecoration(
+    hintText: hint,
+    filled: false,
+    border: InputBorder.none,
+    enabledBorder: InputBorder.none,
+    focusedBorder: InputBorder.none,
+    contentPadding: EdgeInsets.zero,
+    isCollapsed: true,
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
+    final c = context.bv;
     return Scaffold(
-      appBar: AppBar(
-        actions: [
-          IconButton(
-            tooltip: l10n.moveToFolder,
-            icon: const Icon(Icons.drive_file_move_outlined),
-            onPressed: _move,
+      appBar: BvNavBar(
+        centerTitle: true,
+        titleWidget: AnimatedOpacity(
+          opacity: (_wasSaved = _isSaved) ? 1 : 0,
+          duration: const Duration(milliseconds: 200),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              BvIcon(BvIcons.check, size: 15, color: c.success),
+              const SizedBox(width: 4),
+              Text(l10n.statusSaved, style: BvText.footnote(context)),
+            ],
           ),
-          IconButton(
-            tooltip: l10n.noteDelete,
-            icon: const Icon(Icons.delete_outline),
-            onPressed: _confirmDelete,
+        ),
+        actions: [
+          BvIconButton(
+            icon: BvIcons.more,
+            tooltip: MaterialLocalizations.of(context).moreButtonTooltip,
+            onPressed: _openMenu,
           ),
         ],
       ),
       body: NoCopyShortcuts(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
           child: Column(
             children: [
               TextField(
                 controller: _title,
                 onChanged: _onChanged,
                 autofocus: widget.note == null,
-                style: theme.textTheme.titleLarge,
+                style: BvText.noteTitle(context),
                 textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  hintText: l10n.noteTitleHint,
-                  border: InputBorder.none,
-                ),
+                maxLines: null,
+                decoration: _plain(l10n.noteTitleHint),
                 // Keep the keyboard from learning vault text.
                 enableSuggestions: false,
                 autocorrect: false,
                 enableIMEPersonalizedLearning: false,
                 contextMenuBuilder: secureContextMenuBuilder,
               ),
+              const SizedBox(height: 14),
               Expanded(
                 child: TextField(
                   controller: _body,
@@ -188,10 +257,8 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                   maxLines: null,
                   keyboardType: TextInputType.multiline,
                   textAlignVertical: TextAlignVertical.top,
-                  decoration: InputDecoration(
-                    hintText: l10n.noteBodyHint,
-                    border: InputBorder.none,
-                  ),
+                  style: TextStyle(fontSize: 17, height: 1.5, color: c.text),
+                  decoration: _plain(l10n.noteBodyHint),
                   enableSuggestions: false,
                   autocorrect: false,
                   enableIMEPersonalizedLearning: false,

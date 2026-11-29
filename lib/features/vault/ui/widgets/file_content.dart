@@ -6,6 +6,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../../design/bv_colors.dart';
+import '../../../../design/bv_icons.dart';
 import '../../data/file_item.dart';
 import '../../logic/vault_cubit.dart';
 import 'file_icon.dart';
@@ -21,6 +23,7 @@ class FileContent extends StatefulWidget {
     required this.item,
     this.onZoomChanged,
     this.active = true,
+    this.onDark = false,
   });
 
   /// The file to show.
@@ -31,6 +34,9 @@ class FileContent extends StatefulWidget {
 
   /// Whether this content is on screen (videos pause when not).
   final bool active;
+
+  /// Shown on the dark photo-viewer background.
+  final bool onDark;
 
   /// Files above this size aren't decrypted for preview.
   static const int maxPreviewSize = 200 * 1024 * 1024;
@@ -103,10 +109,12 @@ class _FileContentState extends State<FileContent> {
     final item = widget.item;
     // Videos and audio stream chunk by chunk, whatever their size.
     if (item.isMedia) return MediaPlayer(item: item, active: widget.active);
+    final onDark = widget.onDark;
     final bytes = _bytes;
     if (bytes == null) {
       return _Message(
         item: item,
+        onDark: onDark,
         text: item.size > FileContent.maxPreviewSize
             ? l10n.fileTooLargeToPreview
             : l10n.fileNoPreview,
@@ -116,7 +124,11 @@ class _FileContentState extends State<FileContent> {
       future: bytes,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return _Message(item: item, text: l10n.fileOpenFailed);
+          return _Message(
+            item: item,
+            onDark: onDark,
+            text: l10n.fileOpenFailed,
+          );
         }
         final data = snapshot.data;
         if (data == null) {
@@ -133,32 +145,55 @@ class _FileContentState extends State<FileContent> {
               // photo pager at normal size.
               panEnabled: _zoomed,
               child: Center(
-                child: Image.memory(
-                  data,
-                  gaplessPlayback: true,
-                  errorBuilder: (context, _, _) =>
-                      _Message(item: item, text: l10n.fileOpenFailed),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(onDark ? 0 : 4),
+                  child: Image.memory(
+                    data,
+                    gaplessPlayback: true,
+                    errorBuilder: (context, _, _) => _Message(
+                      item: item,
+                      onDark: onDark,
+                      text: l10n.fileOpenFailed,
+                    ),
+                  ),
                 ),
               ),
             ),
           );
         }
         if (item.isPdf) {
+          final c = context.bv;
           return PdfViewer.data(
             data,
             sourceName: item.id,
-            params: const PdfViewerParams(
+            params: PdfViewerParams(
+              backgroundColor: c.surface2,
+              margin: 14,
+              pageDropShadow: const BoxShadow(
+                color: Color.fromRGBO(0, 14, 70, .18),
+                offset: Offset(0, 4),
+                blurRadius: 14,
+              ),
               // No selecting (and therefore copying) text out of the vault.
-              textSelectionParams: PdfTextSelectionParams(enabled: false),
+              textSelectionParams: const PdfTextSelectionParams(enabled: false),
             ),
           );
         }
+        final c = context.bv;
         return SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          // Plain Text, not SelectableText: no copying out of the vault.
-          child: Text(
-            utf8.decode(data, allowMalformed: true),
-            style: const TextStyle(fontFamily: 'monospace'),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: c.surface,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            // Plain Text, not SelectableText: no copying out of the vault.
+            child: Text(
+              utf8.decode(data, allowMalformed: true),
+              style: TextStyle(fontSize: 16, height: 1.55, color: c.text),
+            ),
           ),
         );
       },
@@ -167,22 +202,58 @@ class _FileContentState extends State<FileContent> {
 }
 
 class _Message extends StatelessWidget {
-  const _Message({required this.item, required this.text});
+  const _Message({required this.item, required this.text, this.onDark = false});
 
   final FileItem item;
   final String text;
+  final bool onDark;
 
   @override
   Widget build(BuildContext context) {
+    final c = context.bv;
+    final fg = onDark ? Colors.white : c.text;
+    final muted = onDark ? BvColors.viewerMuted : c.muted;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            FileIcon(item: item, size: 64),
-            const SizedBox(height: 16),
-            Text(text, textAlign: TextAlign.center),
+            Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                color: onDark ? const Color(0xFF0A1D5C) : c.surface,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              alignment: Alignment.center,
+              child: FileIcon(
+                item: item,
+                size: 32,
+                color: onDark ? Colors.white : c.primaryText,
+              ),
+            ),
+            const SizedBox(height: 18),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 290),
+              child: Text(
+                text,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 15.5, height: 1.45, color: fg),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                BvIcon(BvIcons.lock, size: 14, color: muted),
+                const SizedBox(width: 6),
+                Text(
+                  'AES-256-GCM',
+                  style: TextStyle(fontSize: 13, color: muted),
+                ),
+              ],
+            ),
           ],
         ),
       ),

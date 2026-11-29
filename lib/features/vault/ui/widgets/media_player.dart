@@ -7,6 +7,9 @@ import 'package:video_player/video_player.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/file_item.dart';
 import '../../data/media_server.dart';
+import '../../../../design/bv_colors.dart';
+import '../../../../design/bv_icons.dart';
+import '../../../../design/widgets/bv_nav_bar.dart';
 import 'file_icon.dart';
 
 /// Plays a video or audio file from the vault.
@@ -112,19 +115,30 @@ class _MediaPlayerState extends State<MediaPlayer> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              FileIcon(item: widget.item, size: 64),
+              FileIcon(
+                item: widget.item,
+                size: 56,
+                color: BvColors.viewerMuted,
+              ),
               const SizedBox(height: 16),
-              Text(l10n.fileOpenFailed, textAlign: TextAlign.center),
+              Text(
+                l10n.fileOpenFailed,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white, fontSize: 15.5),
+              ),
             ],
           ),
         ),
       );
     }
     if (controller == null || !controller.value.isInitialized) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(
+        child: CircularProgressIndicator(color: BvColors.cyan),
+      );
     }
     final value = controller.value;
     final isVideo = widget.item.isVideo && value.size.width > 0;
+    const tabular = [FontFeature.tabularFigures()];
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -138,45 +152,59 @@ class _MediaPlayerState extends State<MediaPlayer> {
               child: VideoPlayer(controller),
             )
           else
-            FileIcon(item: widget.item, size: 96),
-          if (_showControls || !value.isPlaying) ...[
-            IconButton.filledTonal(
-              iconSize: 48,
-              tooltip: value.isPlaying ? l10n.mediaPause : l10n.mediaPlay,
-              onPressed: _togglePlay,
-              icon: Icon(value.isPlaying ? Icons.pause : Icons.play_arrow),
-            ),
+            FileIcon(item: widget.item, size: 96, color: BvColors.viewerMuted),
+          if (_showControls || !value.isPlaying)
             Positioned(
               left: 0,
               right: 0,
               bottom: 0,
               child: Container(
-                color: Colors.black45,
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+                color: BvColors.viewerBar,
+                padding: EdgeInsets.fromLTRB(
+                  6,
+                  6,
+                  16,
+                  6 + MediaQuery.paddingOf(context).bottom,
+                ),
                 child: Row(
                   children: [
-                    Text(
-                      _format(value.position),
-                      style: const TextStyle(color: Colors.white),
+                    BvIconButton(
+                      icon: value.isPlaying ? BvIcons.pause : BvIcons.play,
+                      tooltip: value.isPlaying
+                          ? l10n.mediaPause
+                          : l10n.mediaPlay,
+                      color: Colors.white,
+                      onPressed: _togglePlay,
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 6),
                     Expanded(
-                      child: VideoProgressIndicator(
-                        controller,
-                        allowScrubbing: true,
-                        padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(2),
+                        child: VideoProgressIndicator(
+                          controller,
+                          allowScrubbing: true,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          colors: const VideoProgressColors(
+                            playedColor: BvColors.cyan,
+                            bufferedColor: Color.fromRGBO(255, 255, 255, .4),
+                            backgroundColor: Color.fromRGBO(255, 255, 255, .28),
+                          ),
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 12),
                     Text(
-                      _format(value.duration),
-                      style: const TextStyle(color: Colors.white),
+                      '${_format(value.position)} / ${_format(value.duration)}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontFeatures: tabular,
+                      ),
                     ),
                   ],
                 ),
               ),
             ),
-          ],
         ],
       ),
     );
