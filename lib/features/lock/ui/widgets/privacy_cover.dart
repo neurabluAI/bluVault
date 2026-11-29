@@ -58,7 +58,14 @@ class PrivacyCoverView extends StatelessWidget {
   const PrivacyCoverView({super.key});
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
+  Widget build(BuildContext context) => Material(
+    // The cover sits above the app's screens, where no default text style
+    // exists yet; Material provides one.
+    type: MaterialType.transparency,
+    child: _content(context),
+  );
+
+  Widget _content(BuildContext context) => DecoratedBox(
     decoration: const BoxDecoration(
       gradient: LinearGradient(
         begin: Alignment.topCenter,

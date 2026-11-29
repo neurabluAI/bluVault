@@ -165,11 +165,27 @@ Finder → **⌘K** → `https://<phone-ip>:8443`.
 - **Cleanup:** deleting the vault, or reinstalling on iOS, also deletes the
   biometric key.
 
+## Design
+
+The UI follows the "customer-ready restyle" handoff (navy/blue/cyan, light and
+dark, EN/DE). Everything visual lives in `lib/design/`:
+- `bv_colors.dart` — colour tokens as a `ThemeExtension` (`context.bv`)
+- `bv_theme.dart` — light/dark `ThemeData`
+- `bv_text.dart` — type scale (system font; monospace only for values typed on
+  another device)
+- `bv_icons.dart` — the handoff's stroked icon set (SVG paths, drawn by `BvIcon`)
+- `widgets/` — grouped card, segmented control, banner, toast, dialog, action
+  sheet, switch/button rows, nav bar, empty state
+
+Golden tests for the lock screen, vault home, settings and network drive in
+light/dark × EN/DE live in `test/golden/` (`flutter test test/golden
+--update-goldens` after intended visual changes).
+
 ## Develop
 
 ```bash
 flutter pub get
-flutter test        # 156 tests: crypto, storage, lock, biometrics, notes, files, folders, media, WebDAV, app flows
+flutter test        # 172 tests incl. 16 golden tests
 flutter analyze
 flutter run
 ```
