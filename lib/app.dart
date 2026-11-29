@@ -11,6 +11,7 @@ import 'features/settings/logic/settings_cubit.dart';
 import 'features/vault/data/picker_service.dart';
 import 'features/vault/ui/vault_home_screen.dart';
 import 'l10n/generated/app_localizations.dart';
+import 'l10n/locale_resolution.dart';
 import 'utils/crypto_service.dart';
 import 'utils/secure_store.dart';
 import 'utils/vault_storage.dart';
@@ -82,6 +83,11 @@ class BluVaultApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
+          // English is the default and the fallback for unsupported
+          // languages (Flutter would otherwise pick German, the first
+          // supported locale alphabetically).
+          localeListResolutionCallback: (preferred, supported) =>
+              resolveAppLocale(preferred, supported),
           theme: BvTheme.light(),
           darkTheme: BvTheme.dark(),
           home: const VaultHomeScreen(),

@@ -239,5 +239,7 @@
   "driveActSaved": "saved",
   "driveActDeleted": "deleted",
   "driveActMoved": "moved",
-  "driveActRejected": "wrong password"
+  "driveActRejected": "wrong password",
+  "settingsLegalInfo": "Legal information",
+  "legalViewOnline": "View online"
 }

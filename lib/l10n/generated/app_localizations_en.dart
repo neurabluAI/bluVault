@@ -566,4 +566,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get driveActRejected => 'wrong password';
+
+  @override
+  String get settingsLegalInfo => 'Legal information';
+
+  @override
+  String get legalViewOnline => 'View online';
 }

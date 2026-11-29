@@ -69,11 +69,7 @@ void main() {
 
     await enterPin(tester, '482915');
     expect(find.text('Enter your PIN again'), findsOneWidget);
-    await enterPin(
-      tester,
-      '482915',
-      until: find.text('No notes yet'),
-    );
+    await enterPin(tester, '482915', until: find.text('No notes yet'));
     await settleReal(tester);
     expect(find.byType(VaultHomeScreen), findsOneWidget);
     expect(find.text('No notes yet'), findsOneWidget);
@@ -141,11 +137,7 @@ void main() {
     );
     await settleReal(tester, until: find.byType(SetupPinScreen));
     await enterPin(tester, '482915');
-    await enterPin(
-      tester,
-      '482915',
-      until: find.text('No notes yet'),
-    );
+    await enterPin(tester, '482915', until: find.text('No notes yet'));
 
     // The + button adds to the visible tab, so go to Files first.
     await tester.tap(find.text('Files'));

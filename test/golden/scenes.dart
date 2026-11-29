@@ -45,7 +45,10 @@ final DateTime _t = DateTime.utc(2026, 11, 28, 9, 41);
 class _FixedLockCubit extends LockCubit {
   _FixedLockCubit(VaultLockState state)
     : super(
-        keys: KeyRepository(store: InMemorySecureStore(), crypto: CryptoService()),
+        keys: KeyRepository(
+          store: InMemorySecureStore(),
+          crypto: CryptoService(),
+        ),
         storage: VaultStorage(Directory.systemTemp),
         settings: SettingsRepository(InMemorySecureStore()),
       ) {
@@ -97,16 +100,59 @@ VaultState sampleVault({bool empty = false}) {
   return VaultState(
     status: VaultStatus.ready,
     items: [
-      FolderItem(id: 'f1', name: 'Taxes', section: VaultSection.notes, createdAt: _t, updatedAt: _t),
-      FolderItem(id: 'f2', name: 'Travel', section: VaultSection.notes, createdAt: _t, updatedAt: _t),
-      Note(id: 'n1', title: 'Bank & insurance', body: 'IBAN DE00 1234 5678 9000 · policy no. 4711', folderId: 'f1', createdAt: _t, updatedAt: _t),
-      Note(id: 'n2', title: 'Wi-Fi at the cabin', body: 'Network "Huette", password on the router', createdAt: _t, updatedAt: _t),
-      Note(id: 'n3', title: '', body: 'Ideas for the birthday surprise', createdAt: _t, updatedAt: _t),
-      Note(id: 'n4', title: 'Doctor appointments', body: 'Dr. Weber, Tue 10:30 – bring the referral', createdAt: _t, updatedAt: _t),
+      FolderItem(
+        id: 'f1',
+        name: 'Taxes',
+        section: VaultSection.notes,
+        createdAt: _t,
+        updatedAt: _t,
+      ),
+      FolderItem(
+        id: 'f2',
+        name: 'Travel',
+        section: VaultSection.notes,
+        createdAt: _t,
+        updatedAt: _t,
+      ),
+      Note(
+        id: 'n1',
+        title: 'Bank & insurance',
+        body: 'IBAN DE00 1234 5678 9000 · policy no. 4711',
+        folderId: 'f1',
+        createdAt: _t,
+        updatedAt: _t,
+      ),
+      Note(
+        id: 'n2',
+        title: 'Wi-Fi at the cabin',
+        body: 'Network "Huette", password on the router',
+        createdAt: _t,
+        updatedAt: _t,
+      ),
+      Note(
+        id: 'n3',
+        title: '',
+        body: 'Ideas for the birthday surprise',
+        createdAt: _t,
+        updatedAt: _t,
+      ),
+      Note(
+        id: 'n4',
+        title: 'Doctor appointments',
+        body: 'Dr. Weber, Tue 10:30 – bring the referral',
+        createdAt: _t,
+        updatedAt: _t,
+      ),
       file('p1', 'IMG_0001.jpg', 'image/jpeg', 3877837, FileKind.photo),
       file('p2', 'IMG_0006.jpg', 'image/jpeg', 2713498, FileKind.photo),
       file('p3', 'Clip.mov', 'video/quicktime', 18000000, FileKind.photo),
-      file('d1', 'Rental contract.pdf', 'application/pdf', 2400000, FileKind.document),
+      file(
+        'd1',
+        'Rental contract.pdf',
+        'application/pdf',
+        2400000,
+        FileKind.document,
+      ),
       file('d2', 'Passport scan.png', 'image/png', 1300000, FileKind.document),
       file('d3', 'Recovery codes.txt', 'text/plain', 1200, FileKind.document),
       file('d4', 'Backup.zip', 'application/zip', 48000000, FileKind.document),
@@ -128,45 +174,96 @@ class Scene {
 
 /// The scenes for golden tests.
 final List<Scene> goldenScenes = [
-  Scene('lock', () => _withProviders(
-    lock: const LockLocked(failedAttempts: 1, lastAttemptFailed: true, biometricKind: BiometricKind.face),
-    child: const UnlockScreen(),
-  )),
+  Scene(
+    'lock',
+    () => _withProviders(
+      lock: const LockLocked(
+        failedAttempts: 1,
+        lastAttemptFailed: true,
+        biometricKind: BiometricKind.face,
+      ),
+      child: const UnlockScreen(),
+    ),
+  ),
   Scene('home', () => _withProviders(child: const VaultHomeScreen())),
   Scene('settings', () => _withProviders(child: const SettingsScreen())),
-  Scene('sharing', () => _withProviders(drive: _sharing(), child: const NetworkDriveScreen())),
+  Scene(
+    'sharing',
+    () => _withProviders(drive: _sharing(), child: const NetworkDriveScreen()),
+  ),
 ];
 
 /// Additional scenes for visual review only.
 final List<Scene> reviewScenes = [
   ...goldenScenes,
-  Scene('setup_wiped', () => _withProviders(
-    lock: const LockSetupRequired(wipedAfterFailures: true),
-    child: const SetupPinScreen(wipedAfterFailures: true),
-  )),
-  Scene('home_empty', () => _withProviders(vault: sampleVault(empty: true), child: const VaultHomeScreen())),
-  Scene('drive_off', () => _withProviders(
-    drive: const DriveOff(reason: DriveStopReason.noWifi),
-    child: const NetworkDriveScreen(),
-  )),
-  Scene('note_editor', () => _withProviders(
-    child: NoteEditorScreen(note: sampleVault().items.whereType<Note>().first),
-  )),
-  Scene('file_no_preview', () => _withProviders(child: const FileViewerScreen(itemId: 'd4'))),
+  Scene(
+    'setup_wiped',
+    () => _withProviders(
+      lock: const LockSetupRequired(wipedAfterFailures: true),
+      child: const SetupPinScreen(wipedAfterFailures: true),
+    ),
+  ),
+  Scene(
+    'home_empty',
+    () => _withProviders(
+      vault: sampleVault(empty: true),
+      child: const VaultHomeScreen(),
+    ),
+  ),
+  Scene(
+    'drive_off',
+    () => _withProviders(
+      drive: const DriveOff(reason: DriveStopReason.noWifi),
+      child: const NetworkDriveScreen(),
+    ),
+  ),
+  Scene(
+    'note_editor',
+    () => _withProviders(
+      child: NoteEditorScreen(
+        note: sampleVault().items.whereType<Note>().first,
+      ),
+    ),
+  ),
+  Scene(
+    'file_no_preview',
+    () => _withProviders(child: const FileViewerScreen(itemId: 'd4')),
+  ),
   Scene('privacy_cover', () => const PrivacyCoverView()),
 ];
 
 DriveSharing _sharing() => DriveSharing(
   url: 'https://192.168.1.23:8443',
-  credentials: const DriveCredentials(username: 'vault', password: 'k7m2-p9qx-4tdw'),
-  fingerprint: List.generate(32, (i) => ((i * 37 + 11) % 256).toRadixString(16).padLeft(2, '0').toUpperCase()).join(':'),
+  credentials: const DriveCredentials(
+    username: 'vault',
+    password: 'k7m2-p9qx-4tdw',
+  ),
+  fingerprint: List.generate(
+    32,
+    (i) =>
+        ((i * 37 + 11) % 256).toRadixString(16).padLeft(2, '0').toUpperCase(),
+  ).join(':'),
   readOnly: true,
   excluded: const {},
   clients: [DriveClient(address: '192.168.1.42', lastSeen: _t)],
-  blocked: const [BlockedClient(address: '192.168.1.77', guessedPasswords: true)],
+  blocked: const [
+    BlockedClient(address: '192.168.1.77', guessedPasswords: true),
+  ],
   log: [
-    AccessLogEntry(time: _t, client: '192.168.1.42', method: 'GET', path: '/Files/Rental contract.pdf', status: 200),
-    AccessLogEntry(time: _t, client: '192.168.1.77', method: 'PROPFIND', path: '/', status: 401),
+    AccessLogEntry(
+      time: _t,
+      client: '192.168.1.42',
+      method: 'GET',
+      path: '/Files/Rental contract.pdf',
+      status: 200,
+    ),
+    AccessLogEntry(
+      time: _t,
+      client: '192.168.1.77',
+      method: 'PROPFIND',
+      path: '/',
+      status: 401,
+    ),
   ],
 );
 
@@ -178,13 +275,19 @@ Widget _withProviders({
 }) {
   final vaultCubit = _FixedVaultCubit(vault ?? sampleVault());
   return MultiRepositoryProvider(
-    providers: [RepositoryProvider.value(value: SettingsRepository(InMemorySecureStore()))],
+    providers: [
+      RepositoryProvider.value(
+        value: SettingsRepository(InMemorySecureStore()),
+      ),
+    ],
     child: MultiBlocProvider(
       providers: [
         BlocProvider<LockCubit>(create: (_) => _FixedLockCubit(lock)),
         BlocProvider<SettingsCubit>(create: (_) => _FixedSettingsCubit()),
         BlocProvider<VaultCubit>.value(value: vaultCubit),
-        BlocProvider<NetworkDriveCubit>(create: (_) => _FixedDriveCubit(drive, vaultCubit)),
+        BlocProvider<NetworkDriveCubit>(
+          create: (_) => _FixedDriveCubit(drive, vaultCubit),
+        ),
       ],
       child: child,
     ),
@@ -192,13 +295,14 @@ Widget _withProviders({
 }
 
 /// Wraps [scene] in a themed, localised app.
-Widget sceneApp(Scene scene, {required bool dark, required Locale locale}) => MaterialApp(
-  debugShowCheckedModeBanner: false,
-  theme: BvTheme.light(),
-  darkTheme: BvTheme.dark(),
-  themeMode: dark ? ThemeMode.dark : ThemeMode.light,
-  locale: locale,
-  localizationsDelegates: AppLocalizations.localizationsDelegates,
-  supportedLocales: AppLocalizations.supportedLocales,
-  home: scene.build(),
-);
+Widget sceneApp(Scene scene, {required bool dark, required Locale locale}) =>
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: BvTheme.light(),
+      darkTheme: BvTheme.dark(),
+      themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: scene.build(),
+    );

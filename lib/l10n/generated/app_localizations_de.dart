@@ -578,4 +578,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get driveActRejected => 'falsches Passwort';
+
+  @override
+  String get settingsLegalInfo => 'Impressum';
+
+  @override
+  String get legalViewOnline => 'Online ansehen';
 }

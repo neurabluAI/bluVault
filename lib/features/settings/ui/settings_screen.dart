@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../design/bv_colors.dart';
 import '../../../design/bv_icons.dart';
@@ -11,6 +10,8 @@ import '../../../design/widgets/bv_nav_bar.dart';
 import '../../../design/widgets/bv_rows.dart';
 import '../../../design/widgets/bv_segmented.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../legal/data/legal_document.dart';
+import '../../legal/ui/legal_document_screen.dart';
 import '../../lock/logic/lock_cubit.dart';
 import '../data/settings_repository.dart';
 import '../logic/settings_cubit.dart';
@@ -36,12 +37,9 @@ class SettingsScreen extends StatelessWidget {
     await settings.load();
   }
 
-  static Uri _privacyUrl(BuildContext context) {
-    final lang = Localizations.localeOf(context).languageCode == 'de'
-        ? 'de'
-        : 'en';
-    return Uri.parse('https://neurablu.ai/$lang/products/bluvault/privacy/');
-  }
+  static void _open(BuildContext context, Widget screen) =>
+      Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => screen));
 
   @override
   Widget build(BuildContext context) {
@@ -112,7 +110,7 @@ class SettingsScreen extends StatelessWidget {
             BvGroup(
               children: [
                 BvButtonRow(
-                  icon: BvIcons.shield,
+                  icon: BvIcons.lock,
                   label: l10n.settingsPro,
                   onTap: null,
                   trailing: BvPill(l10n.settingsLater),
@@ -128,12 +126,21 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
                 BvButtonRow(
-                  icon: BvIcons.info,
+                  icon: BvIcons.shield,
                   label: l10n.settingsPrivacyPolicy,
                   trailing: chevron,
-                  onTap: () => launchUrl(
-                    _privacyUrl(context),
-                    mode: LaunchMode.externalApplication,
+                  onTap: () => _open(
+                    context,
+                    const LegalDocumentScreen(document: LegalDocument.privacy),
+                  ),
+                ),
+                BvButtonRow(
+                  icon: BvIcons.info,
+                  label: l10n.settingsLegalInfo,
+                  trailing: chevron,
+                  onTap: () => _open(
+                    context,
+                    const LegalDocumentScreen(document: LegalDocument.imprint),
                   ),
                 ),
               ],

@@ -1039,6 +1039,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'wrong password'**
   String get driveActRejected;
+
+  /// No description provided for @settingsLegalInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal information'**
+  String get settingsLegalInfo;
+
+  /// No description provided for @legalViewOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'View online'**
+  String get legalViewOnline;
 }
 
 class _AppLocalizationsDelegate

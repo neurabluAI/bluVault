@@ -156,5 +156,7 @@
   "driveActSaved": "gespeichert",
   "driveActDeleted": "gelöscht",
   "driveActMoved": "verschoben",
-  "driveActRejected": "falsches Passwort"
+  "driveActRejected": "falsches Passwort",
+  "settingsLegalInfo": "Impressum",
+  "legalViewOnline": "Online ansehen"
 }
