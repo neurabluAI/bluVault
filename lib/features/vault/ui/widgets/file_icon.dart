@@ -1,11 +1,25 @@
 import 'package:flutter/material.dart';
 
+import '../../../../design/bv_icons.dart';
 import '../../data/file_item.dart';
+
+/// Icon path for a file, based on its type.
+String fileIconPath(FileItem item) => item.isImage
+    ? BvIcons.image
+    : item.isPdf
+    ? BvIcons.file
+    : item.isText
+    ? BvIcons.note
+    : item.mimeType.startsWith('video/')
+    ? BvIcons.video
+    : item.mimeType.startsWith('audio/')
+    ? BvIcons.audio
+    : BvIcons.file;
 
 /// Icon for a file, based on its type.
 class FileIcon extends StatelessWidget {
   /// Creates the icon for [item].
-  const FileIcon({super.key, required this.item, this.size});
+  const FileIcon({super.key, required this.item, this.size, this.color});
 
   /// The file.
   final FileItem item;
@@ -13,19 +27,10 @@ class FileIcon extends StatelessWidget {
   /// Icon size.
   final double? size;
 
+  /// Colour override.
+  final Color? color;
+
   @override
-  Widget build(BuildContext context) {
-    final icon = item.isImage
-        ? Icons.image_outlined
-        : item.isPdf
-        ? Icons.picture_as_pdf_outlined
-        : item.isText
-        ? Icons.description_outlined
-        : item.mimeType.startsWith('video/')
-        ? Icons.movie_outlined
-        : item.mimeType.startsWith('audio/')
-        ? Icons.audiotrack_outlined
-        : Icons.insert_drive_file_outlined;
-    return Icon(icon, size: size);
-  }
+  Widget build(BuildContext context) =>
+      BvIcon(fileIconPath(item), size: size ?? 24, color: color);
 }

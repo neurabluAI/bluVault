@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../design/widgets/bv_toast.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../utils/privacy_guard.dart';
 
@@ -25,8 +26,10 @@ class _ScreenshotWarningState extends State<ScreenshotWarning> {
     super.initState();
     _subscription = PrivacyGuard.screenshotTaken.listen((_) {
       if (!mounted) return;
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).screenshotWarning)),
+      showBvToast(
+        context,
+        AppLocalizations.of(context).screenshotWarning,
+        kind: BvToastKind.warning,
       );
     });
   }

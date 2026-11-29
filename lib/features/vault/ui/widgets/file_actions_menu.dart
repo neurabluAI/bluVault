@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../design/bv_icons.dart';
+import '../../../../design/widgets/bv_action_sheet.dart';
+import '../../../../design/widgets/bv_dialog.dart';
+import '../../../../design/widgets/bv_nav_bar.dart';
+import '../../../../design/widgets/bv_toast.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/file_item.dart';
 import '../../logic/vault_cubit.dart';
@@ -9,14 +14,15 @@ import 'name_dialog.dart';
 
 enum _Action { rename, moveFolder, moveSection, duplicate, delete }
 
-/// The "⋮" menu of a file: rename, move to a folder, move between Photos
-/// and Files, duplicate, delete.
+/// The "•••" menu of a file or photo: rename, move to a folder, move
+/// between Photos and Files, duplicate, delete — as a bottom sheet.
 class FileActionsMenu extends StatelessWidget {
   /// Creates the menu for [item].
   const FileActionsMenu({
     super.key,
     required this.item,
     required this.closeWhenRemoved,
+    this.color,
   });
 
   /// The file the actions apply to.
@@ -26,10 +32,60 @@ class FileActionsMenu extends StatelessWidget {
   /// it (single-file viewer, or the last photo in the pager).
   final bool closeWhenRemoved;
 
-  Future<void> _run(BuildContext context, _Action action) async {
+  /// Icon colour override (white in the photo viewer).
+  final Color? color;
+
+  Future<void> _open(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
     final vault = context.read<VaultCubit>();
     final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final isPhoto = item.kind == FileKind.photo;
+    final (deleteLabel, deleteConfirm) = !isPhoto
+        ? (l10n.fileDelete, l10n.fileDeleteConfirm)
+        : item.isVideo
+        ? (l10n.videoDelete, l10n.videoDeleteConfirm)
+        : (l10n.photoDelete, l10n.photoDeleteConfirm);
+
+    final action = await showBvActionSheet<_Action>(
+      context,
+      title: item.name,
+      actions: [
+        BvSheetAction(
+          value: _Action.rename,
+          icon: BvIcons.edit,
+          label: l10n.fileRename,
+        ),
+        BvSheetAction(
+          value: _Action.moveFolder,
+          icon: BvIcons.move,
+          label: l10n.moveToFolder,
+        ),
+        BvSheetAction(
+          value: _Action.moveSection,
+          icon: isPhoto ? BvIcons.file : BvIcons.image,
+          label: isPhoto ? l10n.fileMoveToFiles : l10n.fileMoveToPhotos,
+        ),
+        BvSheetAction(
+          value: _Action.duplicate,
+          icon: BvIcons.copy,
+          label: l10n.duplicate,
+        ),
+        BvSheetAction(
+          value: _Action.delete,
+          icon: BvIcons.trash,
+          label: deleteLabel,
+          destructive: true,
+        ),
+      ],
+    );
+    if (action == null || !context.mounted) return;
+    void toast(String text) {
+      if (messenger != null) {
+        showBvToastOn(messenger, text, kind: BvToastKind.success);
+      }
+    }
+
     switch (action) {
       case _Action.rename:
         final name = await showNameDialog(
@@ -46,67 +102,40 @@ class FileActionsMenu extends StatelessWidget {
         final choice = await showFolderPicker(context, item);
         if (choice == null) return;
         await vault.updateFile(item, folderId: choice.folderId);
-        if (closeWhenRemoved && item.kind == FileKind.photo) navigator.pop();
+        if (closeWhenRemoved && isPhoto) navigator.pop();
+        toast(l10n.toastMoved);
       case _Action.moveSection:
         await vault.updateFile(
           item,
-          kind: item.kind == FileKind.photo
-              ? FileKind.document
-              : FileKind.photo,
+          kind: isPhoto ? FileKind.document : FileKind.photo,
         );
-        if (closeWhenRemoved && item.kind == FileKind.photo) navigator.pop();
+        if (closeWhenRemoved && isPhoto) navigator.pop();
+        toast(l10n.toastMoved);
       case _Action.duplicate:
         await vault.copyItem(
           item,
           folderId: vault.state.effectiveFolderId(item),
           name: copyName(item.name, l10n.copySuffix),
         );
+        toast(l10n.toastDuplicated);
       case _Action.delete:
-        final confirmed = await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: Text(l10n.fileDelete),
-            content: Text(l10n.fileDeleteConfirm),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                child: Text(l10n.cancel),
-              ),
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(true),
-                child: Text(l10n.delete),
-              ),
-            ],
-          ),
+        final confirmed = await showBvConfirm(
+          context,
+          title: deleteLabel,
+          body: deleteConfirm,
+          actionLabel: l10n.delete,
         );
-        if (confirmed != true) return;
+        if (!confirmed) return;
         if (closeWhenRemoved) navigator.pop();
         await vault.delete(item.id);
     }
   }
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return PopupMenuButton<_Action>(
-      onSelected: (action) => _run(context, action),
-      itemBuilder: (context) => [
-        PopupMenuItem(value: _Action.rename, child: Text(l10n.fileRename)),
-        PopupMenuItem(
-          value: _Action.moveFolder,
-          child: Text(l10n.moveToFolder),
-        ),
-        PopupMenuItem(
-          value: _Action.moveSection,
-          child: Text(
-            item.kind == FileKind.photo
-                ? l10n.fileMoveToFiles
-                : l10n.fileMoveToPhotos,
-          ),
-        ),
-        PopupMenuItem(value: _Action.duplicate, child: Text(l10n.duplicate)),
-        PopupMenuItem(value: _Action.delete, child: Text(l10n.fileDelete)),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => BvIconButton(
+    icon: BvIcons.more,
+    color: color,
+    tooltip: MaterialLocalizations.of(context).moreButtonTooltip,
+    onPressed: () => _open(context),
+  );
 }

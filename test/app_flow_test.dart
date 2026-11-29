@@ -72,11 +72,11 @@ void main() {
     await enterPin(
       tester,
       '482915',
-      until: find.text('No notes yet. Tap + to add one.'),
+      until: find.text('No notes yet'),
     );
     await settleReal(tester);
     expect(find.byType(VaultHomeScreen), findsOneWidget);
-    expect(find.text('No notes yet. Tap + to add one.'), findsOneWidget);
+    expect(find.text('No notes yet'), findsOneWidget);
 
     // Write a note; it autosaves.
     await tester.tap(find.byType(FloatingActionButton));
@@ -144,7 +144,7 @@ void main() {
     await enterPin(
       tester,
       '482915',
-      until: find.text('No notes yet. Tap + to add one.'),
+      until: find.text('No notes yet'),
     );
 
     // The + button adds to the visible tab, so go to Files first.

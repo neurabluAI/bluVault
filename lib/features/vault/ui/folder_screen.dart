@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../design/bv_icons.dart';
+import '../../../design/widgets/bv_nav_bar.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../data/vault_item.dart';
 import '../logic/vault_cubit.dart';
 import 'widgets/add_item_sheet.dart';
@@ -25,6 +28,7 @@ class FolderScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final folder = context.select(
       (VaultCubit c) => c.state.folderById(folderId),
     );
@@ -39,26 +43,22 @@ class FolderScreen extends StatelessWidget {
       });
       return const Scaffold();
     }
+    final tab = switch (section) {
+      VaultSection.notes => l10n.tabNotes,
+      VaultSection.photos => l10n.tabPhotos,
+      VaultSection.files => l10n.tabFiles,
+    };
     return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(folder.name, overflow: TextOverflow.ellipsis),
-            if (path.length > 1)
-              Text(
-                path.take(path.length - 1).join(' › '),
-                style: Theme.of(context).textTheme.bodySmall,
-                overflow: TextOverflow.ellipsis,
-              ),
-          ],
-        ),
-        actions: [FolderActionsMenu(folder: folder)],
+      appBar: BvNavBar(
+        title: folder.name,
+        subtitle: [tab, ...path].join(' › '),
+        actions: [FolderActionsMenu(folder: folder, closeOnDelete: true)],
       ),
       floatingActionButton: FloatingActionButton(
+        tooltip: l10n.addSheetTitle,
         onPressed: () =>
             showAddItemSheet(context, section: section, folderId: folderId),
-        child: const Icon(Icons.add),
+        child: const BvIcon(BvIcons.plus, size: 28, color: Colors.white),
       ),
       body: SectionContent(section: section, folderId: folderId),
     );

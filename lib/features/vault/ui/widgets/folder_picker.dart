@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../design/bv_colors.dart';
+import '../../../../design/bv_icons.dart';
+import '../../../../design/bv_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/folder_item.dart';
 import '../../data/vault_item.dart';
@@ -33,35 +36,91 @@ Future<({String? folderId})?> showFolderPicker(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
-    builder: (context) => SafeArea(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.7,
-        ),
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            ListTile(title: Text(l10n.moveToFolder)),
-            ListTile(
-              leading: const Icon(Icons.home_outlined),
-              title: Text(l10n.moveTopLevel),
-              enabled: current != null,
-              onTap: () => Navigator.of(context).pop((folderId: null)),
-            ),
-            for (final (folder, depth) in rows)
-              ListTile(
-                contentPadding: EdgeInsetsDirectional.only(
-                  start: 16.0 + depth * 24,
-                  end: 16,
+    builder: (context) {
+      final c = context.bv;
+      Widget row({
+        required String label,
+        required String icon,
+        required bool enabled,
+        required VoidCallback onTap,
+        double indent = 0,
+      }) => InkWell(
+        onTap: enabled ? onTap : null,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 50),
+          child: Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(16 + indent, 10, 16, 10),
+            child: Row(
+              children: [
+                BvIcon(icon, size: 22, color: enabled ? c.secure : c.muted),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: BvText.body(
+                      context,
+                      color: enabled ? c.text : c.muted,
+                    ),
+                  ),
                 ),
-                leading: const Icon(Icons.folder_outlined),
-                title: Text(folder.name),
-                enabled: folder.id != current,
-                onTap: () => Navigator.of(context).pop((folderId: folder.id)),
-              ),
-          ],
+              ],
+            ),
+          ),
         ),
-      ),
-    ),
+      );
+      return SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.7,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 4, 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.moveToFolder,
+                        style: BvText.dialogTitle(context),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(l10n.cancel),
+                    ),
+                  ],
+                ),
+              ),
+              Flexible(
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    row(
+                      label: l10n.moveTopLevel,
+                      icon: BvIcons.folder,
+                      enabled: current != null,
+                      onTap: () => Navigator.of(context).pop((folderId: null)),
+                    ),
+                    for (final (folder, depth) in rows)
+                      row(
+                        label: folder.name,
+                        icon: BvIcons.folder,
+                        indent: 22.0 * (depth + 1),
+                        enabled: folder.id != current,
+                        onTap: () =>
+                            Navigator.of(context).pop((folderId: folder.id)),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
   );
 }

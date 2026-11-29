@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../l10n/generated/app_localizations.dart';
+import '../../../../design/bv_colors.dart';
+import '../../../../design/widgets/bv_dialog.dart';
 import 'secure_text_input.dart';
 
 /// Asks for a name (new folder, rename). Returns the trimmed name, or
@@ -12,34 +13,35 @@ Future<String?> showNameDialog(
   String initial = '',
   String? hint,
 }) async {
-  final l10n = AppLocalizations.of(context);
   final controller = TextEditingController(text: initial);
-  final name = await showDialog<String>(
+  final name = await showGeneralDialog<String>(
     context: context,
-    builder: (context) => AlertDialog(
-      title: Text(title),
+    barrierDismissible: true,
+    barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+    barrierColor: BvColors.dialogScrim,
+    transitionDuration: const Duration(milliseconds: 200),
+    transitionBuilder: bvDialogTransition,
+    pageBuilder: (context, _, _) => BvDialog(
+      title: title,
+      actionLabel: confirmLabel,
+      onAction: () => Navigator.of(context).pop(controller.text),
+      onCancel: () => Navigator.of(context).pop(),
       content: NoCopyShortcuts(
-        child: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: InputDecoration(hintText: hint),
-          enableSuggestions: false,
-          autocorrect: false,
-          enableIMEPersonalizedLearning: false,
-          contextMenuBuilder: secureContextMenuBuilder,
-          onSubmitted: (value) => Navigator.of(context).pop(value),
+        child: SizedBox(
+          height: 46,
+          child: TextField(
+            controller: controller,
+            autofocus: true,
+            style: TextStyle(fontSize: 16, color: context.bv.text),
+            decoration: InputDecoration(hintText: hint),
+            enableSuggestions: false,
+            autocorrect: false,
+            enableIMEPersonalizedLearning: false,
+            contextMenuBuilder: secureContextMenuBuilder,
+            onSubmitted: (value) => Navigator.of(context).pop(value),
+          ),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(controller.text),
-          child: Text(confirmLabel),
-        ),
-      ],
     ),
   );
   controller.dispose();

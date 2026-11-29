@@ -1,120 +1,167 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../design/bv_icons.dart';
+import '../../../design/bv_text.dart';
+import '../../../design/widgets/bv_banner.dart';
+import '../../../design/widgets/bv_nav_bar.dart';
+import '../../../design/widgets/bv_segmented.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../lock/logic/lock_cubit.dart';
 import '../../network_drive/ui/network_drive_screen.dart';
 import '../../settings/ui/settings_screen.dart';
+import '../data/vault_item.dart';
 import '../logic/vault_cubit.dart';
 import 'widgets/add_item_sheet.dart';
-import '../data/vault_item.dart';
 import 'widgets/section_content.dart';
 
-/// The unlocked vault: notes, photos and files in three tabs.
-class VaultHomeScreen extends StatelessWidget {
+/// The unlocked vault: large title, Notes · Photos · Files.
+class VaultHomeScreen extends StatefulWidget {
   /// Creates the screen.
   const VaultHomeScreen({super.key});
 
   @override
+  State<VaultHomeScreen> createState() => _VaultHomeScreenState();
+}
+
+class _VaultHomeScreenState extends State<VaultHomeScreen>
+    with SingleTickerProviderStateMixin {
+  late final TabController _tabs = TabController(length: 3, vsync: this)
+    ..addListener(() {
+      if (mounted) setState(() {});
+    });
+
+  /// Counts the user dismissed, so a banner reappears only for new problems.
+  int _dismissedUnreadable = 0;
+  int _dismissedFailed = 0;
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    super.dispose();
+  }
+
+  void _push(Widget screen) =>
+      Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => screen));
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return DefaultTabController(
-      length: 3,
-      child: BlocListener<VaultCubit, VaultState>(
-        listenWhen: (a, b) =>
-            b.failedImports > 0 && a.failedImports != b.failedImports,
-        listener: (context, state) => ScaffoldMessenger.of(context)
-            .showSnackBar(
-              SnackBar(content: Text(l10n.importFailed(state.failedImports))),
-            ),
-        child: Scaffold(
-          appBar: AppBar(
-            title: Text(l10n.notesTitle),
-            actions: [
-              IconButton(
-                tooltip: l10n.driveOpen,
-                icon: const Icon(Icons.lan_outlined),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const NetworkDriveScreen(),
-                  ),
-                ),
-              ),
-              IconButton(
-                tooltip: l10n.lockNow,
-                icon: const Icon(Icons.lock_outline),
-                onPressed: context.read<LockCubit>().lock,
-              ),
-              IconButton(
-                tooltip: l10n.settingsTitle,
-                icon: const Icon(Icons.settings_outlined),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const SettingsScreen(),
-                  ),
-                ),
+    return Scaffold(
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(right: 4, bottom: 6),
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: Color.fromRGBO(0, 30, 94, .35),
+                offset: Offset(0, 8),
+                blurRadius: 20,
               ),
             ],
-            bottom: TabBar(
-              tabs: [
-                Tab(text: l10n.tabNotes),
-                Tab(text: l10n.tabPhotos),
-                Tab(text: l10n.tabFiles),
-              ],
-            ),
           ),
-          floatingActionButton: Builder(
-            // Below the DefaultTabController: adds to the visible tab.
-            builder: (context) => FloatingActionButton(
-              tooltip: l10n.addNote,
-              onPressed: () => showAddItemSheet(
-                context,
-                section:
-                    VaultSection.values[DefaultTabController.of(context).index],
-              ),
-              child: const Icon(Icons.add),
+          child: FloatingActionButton(
+            tooltip: l10n.addSheetTitle,
+            onPressed: () => showAddItemSheet(
+              context,
+              section: VaultSection.values[_tabs.index],
             ),
+            child: const BvIcon(BvIcons.plus, size: 28, color: Colors.white),
           ),
-          body: BlocBuilder<VaultCubit, VaultState>(
-            buildWhen: (a, b) =>
-                a.status != b.status ||
-                a.importing != b.importing ||
-                a.unreadable != b.unreadable,
-            builder: (context, state) {
-              if (state.status == VaultStatus.loading) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              return Column(
-                children: [
-                  if (state.importing > 0) ...[
-                    const LinearProgressIndicator(),
-                    ListTile(
-                      dense: true,
-                      leading: const Icon(Icons.lock_clock_outlined),
-                      title: Text(l10n.importing(state.importing)),
-                    ),
-                  ],
-                  if (state.unreadable > 0)
-                    ListTile(
-                      leading: Icon(
-                        Icons.warning_amber,
-                        color: Theme.of(context).colorScheme.error,
+        ),
+      ),
+      body: SafeArea(
+        bottom: false,
+        child: BlocBuilder<VaultCubit, VaultState>(
+          buildWhen: (a, b) =>
+              a.status != b.status ||
+              a.importing != b.importing ||
+              a.unreadable != b.unreadable ||
+              a.failedImports != b.failedImports,
+          builder: (context, state) {
+            final banners = <Widget>[
+              if (state.importing > 0)
+                BvBanner(
+                  kind: BvBannerKind.progress,
+                  text: l10n.importing(state.importing),
+                ),
+              if (state.unreadable > 0 &&
+                  state.unreadable != _dismissedUnreadable)
+                BvBanner(
+                  kind: BvBannerKind.warning,
+                  text: l10n.notesUnreadable(state.unreadable),
+                  onDismiss: () =>
+                      setState(() => _dismissedUnreadable = state.unreadable),
+                ),
+              if (state.failedImports > 0 &&
+                  state.failedImports != _dismissedFailed)
+                BvBanner(
+                  kind: BvBannerKind.error,
+                  text: l10n.importFailed(state.failedImports),
+                  onDismiss: () =>
+                      setState(() => _dismissedFailed = state.failedImports),
+                ),
+            ];
+            return Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 8, 6),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.appTitle,
+                          style: BvText.largeTitle(context),
+                        ),
                       ),
-                      title: Text(l10n.notesUnreadable(state.unreadable)),
-                    ),
-                  const Expanded(
-                    child: TabBarView(
-                      children: [
-                        SectionContent(section: VaultSection.notes),
-                        SectionContent(section: VaultSection.photos),
-                        SectionContent(section: VaultSection.files),
-                      ],
-                    ),
+                      BvIconButton(
+                        icon: BvIcons.drive,
+                        tooltip: l10n.driveOpen,
+                        onPressed: () => _push(const NetworkDriveScreen()),
+                      ),
+                      BvIconButton(
+                        icon: BvIcons.lock,
+                        tooltip: l10n.lockNow,
+                        onPressed: context.read<LockCubit>().lock,
+                      ),
+                      BvIconButton(
+                        icon: BvIcons.sliders,
+                        tooltip: l10n.settingsTitle,
+                        onPressed: () => _push(const SettingsScreen()),
+                      ),
+                    ],
                   ),
-                ],
-              );
-            },
-          ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
+                  child: BvSegmented(
+                    labels: [l10n.tabNotes, l10n.tabPhotos, l10n.tabFiles],
+                    selected: _tabs.index,
+                    onSelected: _tabs.animateTo,
+                  ),
+                ),
+                for (final banner in banners)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                    child: banner,
+                  ),
+                Expanded(
+                  child: state.status == VaultStatus.loading
+                      ? const Center(child: CircularProgressIndicator())
+                      : TabBarView(
+                          controller: _tabs,
+                          children: const [
+                            SectionContent(section: VaultSection.notes),
+                            SectionContent(section: VaultSection.photos),
+                            SectionContent(section: VaultSection.files),
+                          ],
+                        ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
