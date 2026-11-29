@@ -22,16 +22,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setupMismatch => 'The PINs don\'t match. Try again.';
 
   @override
-  String get setupTooSimple =>
-      'This PIN is too easy to guess. Choose another one.';
+  String get setupTooSimple => 'That PIN is too easy to guess. Choose another.';
 
   @override
   String get setupNoRecoveryHint =>
-      'Your PIN can\'t be recovered. If you forget it, the notes in this vault are lost.';
+      'Your PIN can’t be recovered. If you forget it, everything in this vault is lost.';
 
   @override
   String get setupWipedNotice =>
-      'The vault was deleted after too many wrong PINs.';
+      'The previous vault was deleted after too many wrong PINs.';
 
   @override
   String get setupCreating => 'Creating your vault…';
@@ -139,18 +138,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsWipeOnFailuresHint =>
-      'Protects your notes if someone tries to guess your PIN.';
+      'Protects your vault if someone tries to guess your PIN.';
 
   @override
   String get settingsDeleteVault => 'Delete vault';
 
   @override
   String get settingsDeleteVaultConfirm =>
-      'This permanently deletes all notes on this device.';
+      'This permanently deletes everything in the vault on this device.';
 
   @override
   String get screenshotWarning =>
-      'A screenshot was taken. It\'s now in your Photos and may contain vault content.';
+      'A screenshot was taken – it’s now in your Photos and may show vault content.';
 
   @override
   String get privacyCoverLabel => 'Content hidden';
@@ -207,7 +206,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importOriginalHint =>
-      'The original stays where it was. Delete it there if it shouldn\'t stay on the phone.';
+      'The original stays where it was. Delete it there if you don’t want it on your phone.';
 
   @override
   String get fileRename => 'Rename';
@@ -239,7 +238,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fileTooLargeToPreview =>
-      'This file is too large to show in the app.';
+      'This file is too large to preview in the app.';
 
   @override
   String get fileOpenFailed =>
@@ -264,14 +263,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get driveIntroBody =>
-      'While the phone and your Mac or PC are on the same Wi-Fi, the computer can open the vault like a network drive. Nothing is installed on the computer.';
+      'While your phone and your Mac or PC are on the same Wi-Fi, the computer can open the vault like a network drive. Nothing is installed on the computer.';
 
   @override
   String get driveWarningTitle => 'What leaves the phone';
 
   @override
   String get driveWarningBody =>
-      'Files you open or copy on the computer become normal files there. The computer can keep previews, recent-file lists and copies. Only share with computers you trust.';
+      'Files you open or copy on the computer are normal files there. The computer may keep previews, recent-file lists and copies. Only share with computers you trust.';
 
   @override
   String get driveContinue => 'Continue';
@@ -305,14 +304,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get driveCertificateHint =>
-      'Finder warns that the certificate isn\'t trusted. Choose “Show Certificate”, check that the SHA-256 fingerprint matches the one above, then choose “Continue”.';
+      'Finder will warn that the certificate isn’t trusted. Choose “Show Certificate”, check that the SHA-256 fingerprint matches, then “Continue”.';
 
   @override
   String get driveAllowChanges => 'Allow changes from the computer';
 
   @override
   String get driveAllowChangesHint =>
-      'When off, the computer can only open and copy files. Reconnect in Finder after changing this.';
+      'When off, the computer can only open and copy files.';
 
   @override
   String get driveSharedFolders => 'Shared folders';
@@ -321,7 +320,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get driveDevices => 'Connected devices';
 
   @override
-  String get driveNoDevices => 'No device has connected yet.';
+  String get driveNoDevices => 'No device connected yet.';
 
   @override
   String get driveBlock => 'Block';
@@ -331,11 +330,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get driveKeepOpen =>
-      'Keep this screen open. Sharing stops when you leave the app, lock the phone, or after 10 minutes without access.';
+      'Keep this screen open. Sharing stops when you leave the app, lock the phone, or nobody connects for 10 minutes.';
 
   @override
-  String get driveStoppedNoWifi =>
-      'Connect the phone to a Wi-Fi network first.';
+  String get driveStoppedNoWifi => 'Connect the phone to Wi-Fi first.';
 
   @override
   String get driveStoppedPort =>
@@ -357,8 +355,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get driveBlockedDevices => 'Blocked devices';
 
   @override
-  String get driveBlockedGuessing =>
-      'Blocked after trying too many wrong passwords';
+  String get driveBlockedGuessing => 'Blocked after too many wrong passwords';
 
   @override
   String get driveBlockedByYou => 'Blocked by you';
@@ -383,7 +380,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get folderDeleteConfirm =>
-      'Delete this folder and everything in it? This can\'t be undone.';
+      'Delete this folder and everything inside it? This can’t be undone.';
 
   @override
   String folderItemCount(int count) {
@@ -435,7 +432,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get biometricInvalidated =>
-      'Face ID or fingerprints changed on this device. Unlock with your PIN and turn biometric unlock on again in Settings.';
+      'Face ID or fingerprints changed on this device. Unlock with your PIN and turn it on again in Settings.';
 
   @override
   String get settingsBiometricFace => 'Unlock with Face ID';
@@ -447,8 +444,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsBiometricOther => 'Unlock with biometrics';
 
   @override
-  String get settingsBiometricHint =>
-      'Your PIN always works too. Adding a new face or fingerprint to the device turns this off.';
+  String get settingsBiometricHint => 'Your PIN always works too.';
 
   @override
   String get settingsBiometricFailed =>

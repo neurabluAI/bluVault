@@ -28,11 +28,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get setupNoRecoveryHint =>
-      'Deine PIN kann nicht wiederhergestellt werden. Wenn du sie vergisst, sind die Notizen in diesem Tresor verloren.';
+      'Deine PIN kann nicht wiederhergestellt werden. Wenn du sie vergisst, ist alles in diesem Tresor verloren.';
 
   @override
   String get setupWipedNotice =>
-      'Der Tresor wurde nach zu vielen falschen PINs gelöscht.';
+      'Der vorherige Tresor wurde nach zu vielen falschen PINs gelöscht.';
 
   @override
   String get setupCreating => 'Dein Tresor wird erstellt…';
@@ -142,18 +142,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsWipeOnFailuresHint =>
-      'Schützt deine Notizen, falls jemand versucht, deine PIN zu erraten.';
+      'Schützt deinen Tresor, falls jemand versucht, deine PIN zu erraten.';
 
   @override
   String get settingsDeleteVault => 'Tresor löschen';
 
   @override
   String get settingsDeleteVaultConfirm =>
-      'Dadurch werden alle Notizen auf diesem Gerät endgültig gelöscht.';
+      'Dadurch wird alles im Tresor auf diesem Gerät endgültig gelöscht.';
 
   @override
   String get screenshotWarning =>
-      'Es wurde ein Bildschirmfoto gemacht. Es liegt jetzt in deinen Fotos und kann Inhalte aus dem Tresor zeigen.';
+      'Es wurde ein Bildschirmfoto gemacht – es liegt jetzt in deinen Fotos und kann Tresor-Inhalte zeigen.';
 
   @override
   String get privacyCoverLabel => 'Inhalt ausgeblendet';
@@ -276,7 +276,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get driveWarningBody =>
-      'Dateien, die du auf dem Computer öffnest oder kopierst, sind dort normale Dateien. Der Computer kann Vorschauen, Listen zuletzt benutzter Dateien und Kopien behalten. Gib den Tresor nur für Computer frei, denen du vertraust.';
+      'Dateien, die du auf dem Computer öffnest oder kopierst, sind dort normale Dateien. Der Computer kann Vorschauen, Verlaufslisten und Kopien behalten. Gib den Tresor nur für Computer frei, denen du vertraust.';
 
   @override
   String get driveContinue => 'Weiter';
@@ -310,14 +310,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get driveCertificateHint =>
-      'Der Finder warnt, dass dem Zertifikat nicht vertraut wird. Wähle „Zertifikat einblenden“, prüfe, ob der SHA-256-Fingerabdruck mit dem oben übereinstimmt, und wähle dann „Fortfahren“.';
+      'Der Finder warnt, dass dem Zertifikat nicht vertraut wird. Wähle „Zertifikat einblenden“, prüfe den SHA-256-Fingerabdruck und wähle dann „Fortfahren“.';
 
   @override
   String get driveAllowChanges => 'Änderungen vom Computer erlauben';
 
   @override
   String get driveAllowChangesHint =>
-      'Wenn aus, kann der Computer Dateien nur öffnen und kopieren. Verbinde dich danach im Finder neu.';
+      'Wenn aus, kann der Computer Dateien nur öffnen und kopieren.';
 
   @override
   String get driveSharedFolders => 'Freigegebene Ordner';
@@ -441,7 +441,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get biometricInvalidated =>
-      'Face ID oder Fingerabdrücke wurden auf diesem Gerät geändert. Entsperre mit deiner PIN und schalte das biometrische Entsperren in den Einstellungen wieder ein.';
+      'Face ID oder Fingerabdrücke wurden auf diesem Gerät geändert. Entsperre mit deiner PIN und schalte es in den Einstellungen wieder ein.';
 
   @override
   String get settingsBiometricFace => 'Mit Face ID entsperren';
@@ -453,8 +453,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsBiometricOther => 'Biometrisch entsperren';
 
   @override
-  String get settingsBiometricHint =>
-      'Deine PIN funktioniert immer auch. Wird ein neues Gesicht oder ein neuer Fingerabdruck auf dem Gerät hinzugefügt, schaltet sich das aus.';
+  String get settingsBiometricHint => 'Deine PIN funktioniert immer auch.';
 
   @override
   String get settingsBiometricFailed =>

@@ -63,7 +63,7 @@ void main() {
     // A too simple PIN is rejected.
     await enterPin(tester, '111111');
     expect(
-      find.text('This PIN is too easy to guess. Choose another one.'),
+      find.text('That PIN is too easy to guess. Choose another.'),
       findsOneWidget,
     );
 

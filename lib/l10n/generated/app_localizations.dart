@@ -125,19 +125,19 @@ abstract class AppLocalizations {
   /// No description provided for @setupTooSimple.
   ///
   /// In en, this message translates to:
-  /// **'This PIN is too easy to guess. Choose another one.'**
+  /// **'That PIN is too easy to guess. Choose another.'**
   String get setupTooSimple;
 
   /// No description provided for @setupNoRecoveryHint.
   ///
   /// In en, this message translates to:
-  /// **'Your PIN can\'t be recovered. If you forget it, the notes in this vault are lost.'**
+  /// **'Your PIN can’t be recovered. If you forget it, everything in this vault is lost.'**
   String get setupNoRecoveryHint;
 
   /// No description provided for @setupWipedNotice.
   ///
   /// In en, this message translates to:
-  /// **'The vault was deleted after too many wrong PINs.'**
+  /// **'The previous vault was deleted after too many wrong PINs.'**
   String get setupWipedNotice;
 
   /// No description provided for @setupCreating.
@@ -293,7 +293,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsWipeOnFailuresHint.
   ///
   /// In en, this message translates to:
-  /// **'Protects your notes if someone tries to guess your PIN.'**
+  /// **'Protects your vault if someone tries to guess your PIN.'**
   String get settingsWipeOnFailuresHint;
 
   /// No description provided for @settingsDeleteVault.
@@ -305,13 +305,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDeleteVaultConfirm.
   ///
   /// In en, this message translates to:
-  /// **'This permanently deletes all notes on this device.'**
+  /// **'This permanently deletes everything in the vault on this device.'**
   String get settingsDeleteVaultConfirm;
 
   /// No description provided for @screenshotWarning.
   ///
   /// In en, this message translates to:
-  /// **'A screenshot was taken. It\'s now in your Photos and may contain vault content.'**
+  /// **'A screenshot was taken – it’s now in your Photos and may show vault content.'**
   String get screenshotWarning;
 
   /// No description provided for @privacyCoverLabel.
@@ -389,7 +389,7 @@ abstract class AppLocalizations {
   /// No description provided for @importOriginalHint.
   ///
   /// In en, this message translates to:
-  /// **'The original stays where it was. Delete it there if it shouldn\'t stay on the phone.'**
+  /// **'The original stays where it was. Delete it there if you don’t want it on your phone.'**
   String get importOriginalHint;
 
   /// No description provided for @fileRename.
@@ -449,7 +449,7 @@ abstract class AppLocalizations {
   /// No description provided for @fileTooLargeToPreview.
   ///
   /// In en, this message translates to:
-  /// **'This file is too large to show in the app.'**
+  /// **'This file is too large to preview in the app.'**
   String get fileTooLargeToPreview;
 
   /// No description provided for @fileOpenFailed.
@@ -491,7 +491,7 @@ abstract class AppLocalizations {
   /// No description provided for @driveIntroBody.
   ///
   /// In en, this message translates to:
-  /// **'While the phone and your Mac or PC are on the same Wi-Fi, the computer can open the vault like a network drive. Nothing is installed on the computer.'**
+  /// **'While your phone and your Mac or PC are on the same Wi-Fi, the computer can open the vault like a network drive. Nothing is installed on the computer.'**
   String get driveIntroBody;
 
   /// No description provided for @driveWarningTitle.
@@ -503,7 +503,7 @@ abstract class AppLocalizations {
   /// No description provided for @driveWarningBody.
   ///
   /// In en, this message translates to:
-  /// **'Files you open or copy on the computer become normal files there. The computer can keep previews, recent-file lists and copies. Only share with computers you trust.'**
+  /// **'Files you open or copy on the computer are normal files there. The computer may keep previews, recent-file lists and copies. Only share with computers you trust.'**
   String get driveWarningBody;
 
   /// No description provided for @driveContinue.
@@ -563,7 +563,7 @@ abstract class AppLocalizations {
   /// No description provided for @driveCertificateHint.
   ///
   /// In en, this message translates to:
-  /// **'Finder warns that the certificate isn\'t trusted. Choose “Show Certificate”, check that the SHA-256 fingerprint matches the one above, then choose “Continue”.'**
+  /// **'Finder will warn that the certificate isn’t trusted. Choose “Show Certificate”, check that the SHA-256 fingerprint matches, then “Continue”.'**
   String get driveCertificateHint;
 
   /// No description provided for @driveAllowChanges.
@@ -575,7 +575,7 @@ abstract class AppLocalizations {
   /// No description provided for @driveAllowChangesHint.
   ///
   /// In en, this message translates to:
-  /// **'When off, the computer can only open and copy files. Reconnect in Finder after changing this.'**
+  /// **'When off, the computer can only open and copy files.'**
   String get driveAllowChangesHint;
 
   /// No description provided for @driveSharedFolders.
@@ -593,7 +593,7 @@ abstract class AppLocalizations {
   /// No description provided for @driveNoDevices.
   ///
   /// In en, this message translates to:
-  /// **'No device has connected yet.'**
+  /// **'No device connected yet.'**
   String get driveNoDevices;
 
   /// No description provided for @driveBlock.
@@ -611,13 +611,13 @@ abstract class AppLocalizations {
   /// No description provided for @driveKeepOpen.
   ///
   /// In en, this message translates to:
-  /// **'Keep this screen open. Sharing stops when you leave the app, lock the phone, or after 10 minutes without access.'**
+  /// **'Keep this screen open. Sharing stops when you leave the app, lock the phone, or nobody connects for 10 minutes.'**
   String get driveKeepOpen;
 
   /// No description provided for @driveStoppedNoWifi.
   ///
   /// In en, this message translates to:
-  /// **'Connect the phone to a Wi-Fi network first.'**
+  /// **'Connect the phone to Wi-Fi first.'**
   String get driveStoppedNoWifi;
 
   /// No description provided for @driveStoppedPort.
@@ -653,7 +653,7 @@ abstract class AppLocalizations {
   /// No description provided for @driveBlockedGuessing.
   ///
   /// In en, this message translates to:
-  /// **'Blocked after trying too many wrong passwords'**
+  /// **'Blocked after too many wrong passwords'**
   String get driveBlockedGuessing;
 
   /// No description provided for @driveBlockedByYou.
@@ -701,7 +701,7 @@ abstract class AppLocalizations {
   /// No description provided for @folderDeleteConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Delete this folder and everything in it? This can\'t be undone.'**
+  /// **'Delete this folder and everything inside it? This can’t be undone.'**
   String get folderDeleteConfirm;
 
   /// No description provided for @folderItemCount.
@@ -785,7 +785,7 @@ abstract class AppLocalizations {
   /// No description provided for @biometricInvalidated.
   ///
   /// In en, this message translates to:
-  /// **'Face ID or fingerprints changed on this device. Unlock with your PIN and turn biometric unlock on again in Settings.'**
+  /// **'Face ID or fingerprints changed on this device. Unlock with your PIN and turn it on again in Settings.'**
   String get biometricInvalidated;
 
   /// No description provided for @settingsBiometricFace.
@@ -809,7 +809,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsBiometricHint.
   ///
   /// In en, this message translates to:
-  /// **'Your PIN always works too. Adding a new face or fingerprint to the device turns this off.'**
+  /// **'Your PIN always works too.'**
   String get settingsBiometricHint;
 
   /// No description provided for @settingsBiometricFailed.
