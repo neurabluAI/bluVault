@@ -29,5 +29,4 @@ flutter drive --driver=test_driver/integration_test.dart \
   --dart-define=LANG=en -d <iPad Pro 13-inch simulator id>
 ```
 
-Output goes to `build/store_screenshots/`. The settings screenshot isn't
-uploaded (it shows "BluVault Pro – Later").
+Output goes to `build/store_screenshots/`. The settings screenshot isn’t uploaded.

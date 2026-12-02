@@ -932,18 +932,6 @@ abstract class AppLocalizations {
   /// **'About'**
   String get settingsSectionAbout;
 
-  /// No description provided for @settingsPro.
-  ///
-  /// In en, this message translates to:
-  /// **'BluVault Pro'**
-  String get settingsPro;
-
-  /// No description provided for @settingsLater.
-  ///
-  /// In en, this message translates to:
-  /// **'Later'**
-  String get settingsLater;
-
   /// No description provided for @settingsOpenSource.
   ///
   /// In en, this message translates to:

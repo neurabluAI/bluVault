@@ -109,12 +109,6 @@ class SettingsScreen extends StatelessWidget {
             BvGroup(
               children: [
                 BvButtonRow(
-                  icon: BvIcons.lock,
-                  label: l10n.settingsPro,
-                  onTap: null,
-                  trailing: BvPill(l10n.settingsLater),
-                ),
-                BvButtonRow(
                   icon: BvIcons.file,
                   label: l10n.settingsOpenSource,
                   trailing: chevron,

@@ -513,12 +513,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSectionAbout => 'About';
 
   @override
-  String get settingsPro => 'BluVault Pro';
-
-  @override
-  String get settingsLater => 'Later';
-
-  @override
   String get settingsOpenSource => 'Open source (GPLv3)';
 
   @override
