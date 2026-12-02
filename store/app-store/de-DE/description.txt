@@ -1,0 +1,25 @@
+BluVault bewahrt deine privaten Notizen, Fotos, Videos und Dokumente in einem verschlüsselten Tresor auf deinem iPhone auf. Nichts wird hochgeladen: keine Cloud, kein Konto, kein Tracking, keine Werbung.
+
+DEINE DATEN BLEIBEN IN DER APP
+• Alles wird auf deinem Gerät mit AES-256-GCM verschlüsselt, bevor es gespeichert wird.
+• Fotos und Videos, die du in BluVault aufnimmst, landen nie in deiner Fotomediathek.
+• Tresor-Inhalte sind von iCloud-Backups und der Dateien-App ausgeschlossen.
+• Im App-Umschalter siehst du nur einen unscharfen Bildschirm, und bei einem Bildschirmfoto wirst du gewarnt.
+
+ENTSPERREN MIT PIN ODER FACE ID
+• Eine 6-stellige PIN, gegen Erraten geschützt durch zunehmende Wartezeiten.
+• Optional entsperren mit Face ID oder Touch ID, abgesichert über den Schlüsselbund deines iPhones.
+• Sperrt sich automatisch, wenn du die App verlässt oder sie einige Minuten nicht benutzt.
+• Auf Wunsch wird der Tresor nach 10 falschen PINs gelöscht.
+
+ALLES ORDENTLICH SORTIERT
+• Notizen, Fotos und Dateien – jeweils mit Ordnern und Unterordnern.
+• Wische durch deine Fotos und spiele Videos ab, ohne dass sie den Tresor verlassen.
+• PDFs und Textdateien direkt in der App ansehen.
+• Alles verschieben, umbenennen und duplizieren.
+
+DEN TRESOR VOM MAC AUS ÖFFNEN
+Im selben WLAN kann dein Mac BluVault direkt im Finder (⌘K) als Netzlaufwerk öffnen – ohne Installation. Die Verbindung ist verschlüsselt und durch ein Einmal-Passwort geschützt, nur lesbar, solange du keine Änderungen erlaubst, und sie endet, sobald du den Freigabe-Bildschirm verlässt.
+
+PRIVAT VON GRUND AUF
+BluVault hat keine Server. Wir können deine Daten nicht sehen – niemand kann das. Das heißt auch: Deine PIN lässt sich nicht wiederherstellen. Wenn du sie vergisst, sind die Daten im Tresor verloren.

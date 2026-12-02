@@ -1,0 +1,25 @@
+BluVault guarda tus notas, fotos, vídeos y documentos privados en una bóveda cifrada en tu móvil. No se sube nada: sin nube, sin cuenta, sin rastreo, sin anuncios.
+
+TUS DATOS SE QUEDAN EN LA APP
+• Todo se cifra en tu dispositivo con AES-256-GCM antes de guardarse.
+• Las fotos y vídeos que haces con BluVault nunca aparecen en tu galería.
+• El contenido de la bóveda queda fuera de las copias de seguridad de Google y de las transferencias entre dispositivos, y otras apps no pueden acceder a él.
+• Las capturas y grabaciones de pantalla están bloqueadas, y la vista de apps recientes no muestra ningún contenido.
+
+DESBLOQUEO CON PIN O HUELLA
+• Un PIN de 6 dígitos, protegido contra intentos de adivinarlo con tiempos de espera crecientes.
+• Desbloqueo opcional con huella o reconocimiento facial, protegido por el Android Keystore.
+• Se bloquea automáticamente al salir de la app o tras unos minutos sin uso.
+• Si quieres, la bóveda se borra tras 10 PIN incorrectos.
+
+TODO BIEN ORGANIZADO
+• Notas, Fotos y Archivos, cada uno con carpetas y subcarpetas.
+• Desliza entre tus fotos y reproduce vídeos sin que salgan nunca de la bóveda.
+• Consulta PDF y archivos de texto dentro de la app.
+• Mueve, renombra y duplica lo que quieras.
+
+ABRE TU BÓVEDA DESDE TU ORDENADOR
+En la misma red wifi, tu Mac puede abrir BluVault como unidad de red directamente desde el Finder (⌘K), sin instalar nada. La conexión está cifrada y protegida con una contraseña de un solo uso, es de solo lectura salvo que permitas cambios y termina en cuanto sales de la pantalla de compartir.
+
+PRIVADO POR DISEÑO
+BluVault no tiene servidores. No podemos ver tus datos; nadie puede. Eso también significa que tu PIN no se puede recuperar: si lo olvidas, los datos de la bóveda se pierden.

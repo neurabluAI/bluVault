@@ -1,0 +1,25 @@
+BluVault keeps your private notes, photos, videos and documents in an encrypted vault on your iPhone. Nothing is uploaded: no cloud, no account, no tracking, no ads.
+
+YOUR DATA STAYS IN THE APP
+• Everything is encrypted on your device with AES-256-GCM before it is saved.
+• Photos and videos you take in BluVault never appear in your photo library.
+• Vault content is kept out of iCloud backups and the Files app.
+• The app switcher shows a blurred screen, and you're warned when a screenshot is taken.
+
+UNLOCK WITH YOUR PIN OR FACE ID
+• A 6-digit PIN, protected against guessing with increasing delays.
+• Optional Face ID or Touch ID unlock, secured by your iPhone's Keychain.
+• Locks automatically when you leave the app or after a few minutes without use.
+• Optionally erase the vault after 10 wrong PINs.
+
+KEEP EVERYTHING ORGANISED
+• Notes, Photos and Files – each with folders and subfolders.
+• Swipe through your photos and play videos without them ever leaving the vault.
+• View PDFs and text files inside the app.
+• Move, rename and duplicate anything.
+
+OPEN YOUR VAULT FROM YOUR MAC
+On the same Wi-Fi, your Mac can open BluVault as a network drive straight from Finder (⌘K) – nothing to install. The connection is encrypted and protected by a one-time password, read-only unless you allow changes, and it ends as soon as you leave the sharing screen.
+
+PRIVATE BY DESIGN
+BluVault has no servers. We can't see your data – nobody can. That also means your PIN can't be recovered: if you forget it, the data in the vault is lost.
