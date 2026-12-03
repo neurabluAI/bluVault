@@ -2,7 +2,7 @@
 //
 //   flutter drive --driver=test_driver/integration_test.dart \
 //     --target=integration_test/store_screenshots_test.dart \
-//     --dart-define=LANG=en -d <device>
+//     --dart-define=LANG=en --dart-define=DEVICE=ipad13 -d <device>
 //
 // The vault is filled with demo content; nothing from the device is used.
 // Screenshots land in build/store_screenshots/.
@@ -34,6 +34,9 @@ import 'package:integration_test/integration_test.dart';
 import '../test/helpers/fakes.dart';
 
 const String _lang = String.fromEnvironment('LANG', defaultValue: 'en');
+
+/// File name prefix, e.g. ipad13, phone, tablet.
+const String _device = String.fromEnvironment('DEVICE', defaultValue: 'ipad13');
 const String _pin = '274913';
 
 /// Demo content in both app languages.
@@ -227,7 +230,10 @@ void main() {
     final temp = await Directory.systemTemp.createTemp('bluvault_shots');
     final storage = VaultStorage(Directory('${temp.path}/vault'));
     await storage.wipe();
-    final biometrics = FakeBiometricUnlock()..kind = BiometricKind.face;
+    final biometrics = FakeBiometricUnlock()
+      ..kind = Platform.isAndroid
+          ? BiometricKind.fingerprint
+          : BiometricKind.face;
 
     await tester.pumpWidget(
       BluVaultApp(
@@ -264,8 +270,11 @@ void main() {
 
     Future<void> shot(String name) async {
       await tester.pumpAndSettle();
-      await binding.takeScreenshot('ipad13_${_lang}_$name');
+      await binding.takeScreenshot('${_device}_${_lang}_$name');
     }
+
+    // Android renders to a surface the driver can't capture directly.
+    if (Platform.isAndroid) await binding.convertFlutterSurfaceToImage();
 
     // Create the vault.
     await enterPin();

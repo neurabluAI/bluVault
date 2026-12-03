@@ -1,1 +1,1 @@
-BluVault - Secure Vault
+BluVault - Secure file storage

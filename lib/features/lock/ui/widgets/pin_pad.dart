@@ -162,7 +162,8 @@ class _PinEntryState extends State<PinEntry>
                         ),
                       ),
                     ),
-                    if (widget.hint != null) _hint(context),
+                    if (widget.hint != null)
+                      _hint(context, constraints.maxWidth - 48),
                     const Spacer(),
                     const SizedBox(height: 16),
                     _keypad(context, compact),
@@ -214,8 +215,13 @@ class _PinEntryState extends State<PinEntry>
     );
   }
 
-  Widget _hint(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 320),
+  /// The hint, at most 320 wide. Padding (not a ConstrainedBox) narrows it,
+  /// because IntrinsicHeight ignores a ConstrainedBox's width limit and would
+  /// measure the text too wide, i.e. too short.
+  Widget _hint(BuildContext context, double available) => Padding(
+    padding: EdgeInsets.symmetric(
+      horizontal: math.max(0, (available - 320) / 2),
+    ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

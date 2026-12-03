@@ -30,3 +30,13 @@ flutter drive --driver=test_driver/integration_test.dart \
 ```
 
 Output goes to `build/store_screenshots/`. The settings screenshot isn’t uploaded.
+
+`screenshots/phone/{en,de}` (1080 × 1920, emulator `Store_Phone`) and
+`screenshots/tablet/{en,de}` (2560 × 1600, emulator `Pixel_Tablet`) for Google
+Play, made the same way with `--dart-define=DEVICE=phone|tablet`.
+
+`google-play/graphics/`: Play icon (512 × 512) and feature graphic
+(1024 × 500) per language. The feature graphic is rendered from
+`feature-graphic-source/<lang>.html` (next to a copy of the 1024 app icon
+named `icon.png`) with headless Chrome:
+`chrome --headless=new --window-size=1024,500 --screenshot=out.png file.html`.
