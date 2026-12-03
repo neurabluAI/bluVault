@@ -52,3 +52,6 @@ app.*.map.json
 AuthKey_*
 *.mobileprovision
 *.p12
+
+# Google Play service account key
+play-service-account*.json
