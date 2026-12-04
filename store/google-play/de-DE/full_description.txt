@@ -21,5 +21,8 @@ ALLES ORDENTLICH SORTIERT
 DEN TRESOR VOM COMPUTER AUS ÖFFNEN
 Im selben WLAN kann dein Mac BluVault direkt im Finder (⌘K) als Netzlaufwerk öffnen – ohne Installation. Die Verbindung ist verschlüsselt und durch ein Einmal-Passwort geschützt, nur lesbar, solange du keine Änderungen erlaubst, und sie endet, sobald du den Freigabe-Bildschirm verlässt.
 
+OPEN SOURCE
+Der Quellcode von BluVault ist öffentlich auf GitHub (github.com/neurabluAI/bluVault). So kann jeder prüfen, dass die App genau das tut, was sie verspricht.
+
 PRIVAT VON GRUND AUF
 BluVault hat keine Server. Wir können deine Daten nicht sehen – niemand kann das. Das heißt auch: Deine PIN lässt sich nicht wiederherstellen. Wenn du sie vergisst, sind die Daten im Tresor verloren.

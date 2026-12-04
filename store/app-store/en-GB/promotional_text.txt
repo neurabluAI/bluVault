@@ -1,1 +1,1 @@
-Your notes, photos, videos and files – encrypted on your iPhone and never uploaded to any cloud. Open them from your Mac like a network drive.
+Notes, photos, videos and files – encrypted on your iPhone, never uploaded. Open them from your Mac like a network drive. Open source: verify the code on GitHub.

@@ -1,1 +1,1 @@
-Deine Notizen, Fotos, Videos und Dateien – verschlüsselt auf deinem iPhone und nie in einer Cloud. Öffne sie vom Mac aus wie ein Netzlaufwerk.
+Notizen, Fotos, Videos und Dateien – verschlüsselt auf dem iPhone, nie hochgeladen. Am Mac wie ein Netzlaufwerk öffnen. Open Source: prüf den Code auf GitHub.

@@ -21,5 +21,8 @@ KEEP EVERYTHING ORGANISED
 OPEN YOUR VAULT FROM YOUR MAC
 On the same Wi-Fi, your Mac can open BluVault as a network drive straight from Finder (⌘K) – nothing to install. The connection is encrypted and protected by a one-time password, read-only unless you allow changes, and it ends as soon as you leave the sharing screen.
 
+OPEN SOURCE
+BluVault's source code is public on GitHub (github.com/neurabluAI/bluVault), so anyone can check that it does exactly what it says.
+
 PRIVATE BY DESIGN
 BluVault has no servers. We can't see your data – nobody can. That also means your PIN can't be recovered: if you forget it, the data in the vault is lost.
