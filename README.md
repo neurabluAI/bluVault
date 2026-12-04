@@ -203,7 +203,7 @@ terms of the **GNU General Public License v3** (see [LICENSE](LICENSE)).
   source is always possible.
 - The **BluVault name and icon are not covered by the license**
   (see [TRADEMARKS.md](TRADEMARKS.md)).
-- Contributions require signing the [CLA](CLA.md) (see
+- Pull requests aren't accepted yet; issues are welcome (see
   [CONTRIBUTING.md](CONTRIBUTING.md)).
 - Security issues: please report privately (see [SECURITY.md](SECURITY.md)).
 

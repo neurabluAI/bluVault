@@ -1,5 +1,9 @@
 # MobileVault — Concept
 
+> The original design document (BluVault's working title was MobileVault).
+> Details may differ from the current implementation; the code is the
+> reference.
+
 A very simple Flutter app (iOS + Android) where users save data (notes, files, photos)
 and sync it **directly between their phones over the local Wi-Fi**. From a laptop, the
 vault can be opened **as a network drive in macOS Finder** (WebDAV), with no laptop app
