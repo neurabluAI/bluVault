@@ -206,7 +206,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importOriginalHint =>
-      'The original stays where it was. Delete it there if you don’t want it on your phone.';
+      'The original stays where it was. Delete it there if you don’t want it on this device.';
 
   @override
   String get fileRename => 'Rename';
@@ -263,10 +263,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get driveIntroBody =>
-      'While your phone and your Mac or PC are on the same Wi-Fi, the computer can open the vault like a network drive. Nothing is installed on the computer.';
+      'While this device and your Mac or PC are on the same Wi-Fi, the computer can open the vault like a network drive. Nothing is installed on the computer.';
 
   @override
-  String get driveWarningTitle => 'What leaves the phone';
+  String get driveWarningTitle => 'What leaves this device';
 
   @override
   String get driveWarningBody =>
@@ -330,10 +330,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get driveKeepOpen =>
-      'Keep this screen open. Sharing stops when you leave the app, lock the phone, or nobody connects for 10 minutes.';
+      'Keep this screen open. Sharing stops when you leave the app, lock this device, or nobody connects for 10 minutes.';
 
   @override
-  String get driveStoppedNoWifi => 'Connect the phone to Wi-Fi first.';
+  String get driveStoppedNoWifi => 'Connect this device to Wi-Fi first.';
 
   @override
   String get driveStoppedPort =>
@@ -469,7 +469,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filesEmptyBody =>
-      'Tap + to import documents. They stay encrypted on this phone.';
+      'Tap + to import documents. They stay encrypted on this device.';
 
   @override
   String get addSheetTitle => 'Add';
@@ -514,6 +514,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsOpenSource => 'Open source (GPLv3)';
+
+  @override
+  String get settingsSourceCode => 'Source code on GitHub';
 
   @override
   String get settingsPrivacyPolicy => 'Privacy policy';

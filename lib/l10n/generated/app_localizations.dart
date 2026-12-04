@@ -389,7 +389,7 @@ abstract class AppLocalizations {
   /// No description provided for @importOriginalHint.
   ///
   /// In en, this message translates to:
-  /// **'The original stays where it was. Delete it there if you don’t want it on your phone.'**
+  /// **'The original stays where it was. Delete it there if you don’t want it on this device.'**
   String get importOriginalHint;
 
   /// No description provided for @fileRename.
@@ -491,13 +491,13 @@ abstract class AppLocalizations {
   /// No description provided for @driveIntroBody.
   ///
   /// In en, this message translates to:
-  /// **'While your phone and your Mac or PC are on the same Wi-Fi, the computer can open the vault like a network drive. Nothing is installed on the computer.'**
+  /// **'While this device and your Mac or PC are on the same Wi-Fi, the computer can open the vault like a network drive. Nothing is installed on the computer.'**
   String get driveIntroBody;
 
   /// No description provided for @driveWarningTitle.
   ///
   /// In en, this message translates to:
-  /// **'What leaves the phone'**
+  /// **'What leaves this device'**
   String get driveWarningTitle;
 
   /// No description provided for @driveWarningBody.
@@ -611,13 +611,13 @@ abstract class AppLocalizations {
   /// No description provided for @driveKeepOpen.
   ///
   /// In en, this message translates to:
-  /// **'Keep this screen open. Sharing stops when you leave the app, lock the phone, or nobody connects for 10 minutes.'**
+  /// **'Keep this screen open. Sharing stops when you leave the app, lock this device, or nobody connects for 10 minutes.'**
   String get driveKeepOpen;
 
   /// No description provided for @driveStoppedNoWifi.
   ///
   /// In en, this message translates to:
-  /// **'Connect the phone to Wi-Fi first.'**
+  /// **'Connect this device to Wi-Fi first.'**
   String get driveStoppedNoWifi;
 
   /// No description provided for @driveStoppedPort.
@@ -851,7 +851,7 @@ abstract class AppLocalizations {
   /// No description provided for @filesEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap + to import documents. They stay encrypted on this phone.'**
+  /// **'Tap + to import documents. They stay encrypted on this device.'**
   String get filesEmptyBody;
 
   /// No description provided for @addSheetTitle.
@@ -937,6 +937,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open source (GPLv3)'**
   String get settingsOpenSource;
+
+  /// No description provided for @settingsSourceCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Source code on GitHub'**
+  String get settingsSourceCode;
 
   /// No description provided for @settingsPrivacyPolicy.
   ///

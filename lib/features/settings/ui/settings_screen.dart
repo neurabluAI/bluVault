@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../design/bv_colors.dart';
 import '../../../design/bv_layout.dart';
@@ -17,6 +18,9 @@ import '../../lock/logic/lock_cubit.dart';
 import '../data/settings_repository.dart';
 import '../logic/settings_cubit.dart';
 import 'widgets/biometric_setting_tile.dart';
+
+/// The public source code repository.
+final Uri sourceCodeUrl = Uri.parse('https://github.com/neurabluAI/bluVault');
 
 /// Locking, security, about, and deleting the vault.
 class SettingsScreen extends StatelessWidget {
@@ -116,6 +120,15 @@ class SettingsScreen extends StatelessWidget {
                     context: context,
                     applicationName: l10n.appTitle,
                     applicationLegalese: 'GPLv3 · © 2026 NEURABLU AI S.L.',
+                  ),
+                ),
+                BvButtonRow(
+                  icon: BvIcons.code,
+                  label: l10n.settingsSourceCode,
+                  trailing: chevron,
+                  onTap: () => launchUrl(
+                    sourceCodeUrl,
+                    mode: LaunchMode.externalApplication,
                   ),
                 ),
                 BvButtonRow(

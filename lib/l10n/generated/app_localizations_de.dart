@@ -211,7 +211,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get importOriginalHint =>
-      'Das Original bleibt, wo es war. Lösche es dort, wenn es nicht auf dem Handy bleiben soll.';
+      'Das Original bleibt, wo es war. Lösche es dort, wenn es nicht auf diesem Gerät bleiben soll.';
 
   @override
   String get fileRename => 'Umbenennen';
@@ -269,10 +269,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get driveIntroBody =>
-      'Solange das Handy und dein Mac oder PC im selben WLAN sind, kann der Computer den Tresor wie ein Netzlaufwerk öffnen. Auf dem Computer wird nichts installiert.';
+      'Solange dieses Gerät und dein Mac oder PC im selben WLAN sind, kann der Computer den Tresor wie ein Netzlaufwerk öffnen. Auf dem Computer wird nichts installiert.';
 
   @override
-  String get driveWarningTitle => 'Was das Handy verlässt';
+  String get driveWarningTitle => 'Was dieses Gerät verlässt';
 
   @override
   String get driveWarningBody =>
@@ -336,10 +336,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get driveKeepOpen =>
-      'Lass diesen Bildschirm geöffnet. Die Freigabe endet, wenn du die App verlässt, das Handy sperrst oder 10 Minuten lang niemand zugreift.';
+      'Lass diesen Bildschirm geöffnet. Die Freigabe endet, wenn du die App verlässt, das Gerät sperrst oder 10 Minuten lang niemand zugreift.';
 
   @override
-  String get driveStoppedNoWifi => 'Verbinde das Handy zuerst mit einem WLAN.';
+  String get driveStoppedNoWifi =>
+      'Verbinde dieses Gerät zuerst mit einem WLAN.';
 
   @override
   String get driveStoppedPort =>
@@ -478,7 +479,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get filesEmptyBody =>
-      'Tippe auf +, um Dokumente zu importieren. Sie bleiben verschlüsselt auf diesem Handy.';
+      'Tippe auf +, um Dokumente zu importieren. Sie bleiben verschlüsselt auf diesem Gerät.';
 
   @override
   String get addSheetTitle => 'Hinzufügen';
@@ -525,6 +526,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsOpenSource => 'Open Source (GPLv3)';
+
+  @override
+  String get settingsSourceCode => 'Quellcode auf GitHub';
 
   @override
   String get settingsPrivacyPolicy => 'Datenschutzerklärung';

@@ -43,6 +43,9 @@ abstract final class BvIcons {
       'M12 2l8 3v6c0 5-3.4 9.3-8 11c-4.6-1.7-8-6-8-11V5z';
   static const String check = 'M5 12l5 5 9-10';
   static const String x = 'M6 6l12 12 M18 6L6 18';
+
+  /// Source code (angle brackets).
+  static const String code = 'M8 6l-6 6 6 6 M16 6l6 6-6 6';
   static const String warn = 'M12 3l10 18H2z M12 10v5 M12 18h.01';
   static const String info =
       'M12 22a10 10 0 1 0 0-20a10 10 0 0 0 0 20z M12 11v6 M12 7.5h.01';
